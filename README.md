@@ -9,8 +9,26 @@ Not affiliated with the NBA. Text only: no team logos, league logos or player ph
 - Checks your take with Google Gemini, using Google Search grounding so the stats are current.
 - Shows the verdict, heat score (how bold the take is), a one-line ruling, 3 stats for, 3 stats against, and "the real answer".
 - Lists the source links Google returned for the search.
-- Draws a shareable card (1080×1350 or 1080×1080). Download the PNG, share it from your phone, or copy the result as text.
-- Keeps your last 10 checks on your device.
+- Draws a shareable card (1080×1350 or 1080×1080) that also says how many web sources the numbers came from. Share it in one tap, download the PNG, or copy the result as text.
+- Keeps your last 30 checks on your device.
+
+## New in this version
+
+- **Install it like an app.** Add it to your home screen; it opens full screen and loads even with no signal (checking a take still needs internet).
+- **Share into it.** On Android, once installed, share a post or link from another app to **Hot Take Check** and the text lands in the take box.
+- **Share out in one tap.** **Share** sends the card image (where the phone allows it) with the verdict and a link back. If your browser has no share sheet, it copies the text and link and saves the image instead.
+- **Links that pre-fill.** A shared link like `.../hot-take-check/?claim=Defense%20wins%20championships` opens the app with that take filled in, so friends can check it themselves. The link carries only the take, never the verdict.
+- **Honest cards.** The card shows how many web sources Google returned and the top one, or says when no search was used.
+- **Link previews.** Posting the app's link shows a title, a short description and a preview image.
+- **History.** Your last 30 checks stay on your device with how long ago you ran them; re-checking the same take replaces the old one. **Clear all** removes them.
+- **Phone-friendly.** Big tap targets, fits 360px-wide phones, respects the notch and home bar when installed, and follows your phone's light or dark setting.
+
+## Install on your phone
+
+- **iPhone (Safari):** open the site, tap the **Share** button, then **Add to Home Screen**.
+- **Android (Chrome):** open the site, tap the **⋮** menu, then **Install app** (or **Add to Home screen**).
+
+After you install it on Android, **Hot Take Check** shows up in the share menu of other apps.
 
 ## How to use
 
@@ -23,7 +41,8 @@ Not affiliated with the NBA. Text only: no team logos, league logos or player ph
 - No server, no accounts, no tracking. The page runs fully in your browser.
 - Your key is saved only in your browser's localStorage and sent only to Google's Gemini API (`generativelanguage.googleapis.com`).
 - Your take is sent to Google to be checked. **On the free tier, Google may use what you send to improve its products.** See Google's terms for details.
-- Your history (last 10 checks) stays in your browser's localStorage. Use **Clear** to delete it, and **Remove key** to delete the key.
+- Your history (last 30 checks) stays in your browser's localStorage. Use **Clear all** to delete it, and **Remove key** to delete the key.
+- The offline cache (service worker) stores only the app's own files. Calls to Google are never cached.
 
 ## Google Search grounding: what we found (checked December 2026)
 
@@ -57,7 +76,11 @@ node --test
 - `js/app.js` — UI wiring, settings, history, share/download/copy.
 - `js/gemini.js` — the Gemini API call, with retry without search.
 - `js/card.js` — draws the verdict card on a canvas.
-- `js/logic.js` — pure logic (prompt, parsing, heat clamp, sources, copy text) with tests in `test/`.
+- `js/logic.js` — pure logic (prompt, parsing, heat clamp, sources, copy/share text, shared-link parsing, history) with tests in `test/`.
+- `manifest.webmanifest`, `sw.js`, `icons/` — install to home screen, share target and offline cache. Bump `VERSION` in `sw.js` when you change the app's files.
+- `og-image.png` — the link-preview image (1200×630).
+- `tools/make-images.py` — redraws the PNG icons and the preview image with Pillow (`python3 tools/make-images.py`).
+- `.nojekyll` — tells GitHub Pages to serve the files as they are.
 
 ## License
 

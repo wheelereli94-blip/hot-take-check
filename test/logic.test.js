@@ -4,6 +4,8 @@ import {
   currentSeasonLabel, seasonOptions, cleanTake, buildPrompt, stripCodeFences, extractJsonObject,
   clampHeat, normalizeVerdict, normalizeResult, parseModelText, getResponseText, extractGrounding,
   blockedReason, classifyApiError, buildCopyText, addToHistory, wrapLines,
+  slimHistory, timeAgo, readIncomingClaim, hasIncomingParams, buildClaimLink, sourceDomain, sourceSummary,
+  buildShareText, HISTORY_LIMIT,
 } from '../js/logic.js';
 
 test('season label follows the October start', () => {
@@ -146,13 +148,106 @@ test('buildCopyText makes a postable summary', () => {
   assert.match(text, /Checked free at Hot Take Check$/);
 });
 
-test('addToHistory keeps newest 10', () => {
+test('addToHistory keeps the newest 30', () => {
+  assert.equal(HISTORY_LIMIT, 30);
   let list = [];
-  for (let i = 0; i < 12; i++) list = addToHistory(list, { i });
-  assert.equal(list.length, 10);
-  assert.equal(list[0].i, 11);
-  assert.equal(list[9].i, 2);
+  for (let i = 0; i < 35; i++) list = addToHistory(list, { i });
+  assert.equal(list.length, 30);
+  assert.equal(list[0].i, 34);
+  assert.equal(list[29].i, 5);
   assert.deepEqual(addToHistory(null, { a: 1 }), [{ a: 1 }]);
+  assert.equal(addToHistory([{ i: 1 }, { i: 2 }, { i: 3 }], { i: 4 }, 2).length, 2);
+});
+
+test('addToHistory replaces a re-check of the same take and time frame', () => {
+  let list = addToHistory([], { take: 'A', seasonLabel: 'Career', n: 1 });
+  list = addToHistory(list, { take: 'B', seasonLabel: 'Career', n: 2 });
+  list = addToHistory(list, { take: 'A', seasonLabel: 'Career', n: 3 });
+  assert.deepEqual(list.map((x) => x.n), [3, 2]);
+  list = addToHistory(list, { take: 'A', seasonLabel: 'All-time', n: 4 });
+  assert.equal(list.length, 3);
+});
+
+test('slimHistory drops the suggestions HTML only', () => {
+  const out = slimHistory([{ take: 'x', suggestionsHtml: '<div>big</div>', at: 1 }, null]);
+  assert.deepEqual(out, [{ take: 'x', at: 1 }, null]);
+  assert.deepEqual(slimHistory('nope'), []);
+});
+
+test('timeAgo gives short labels', () => {
+  const now = Date.UTC(2026, 11, 11, 12, 0, 0);
+  assert.equal(timeAgo(now - 5000, now), 'just now');
+  assert.equal(timeAgo(now - 5 * 60000, now), '5m ago');
+  assert.equal(timeAgo(now - 3 * 3600000, now), '3h ago');
+  assert.equal(timeAgo(now - 2 * 86400000, now), '2d ago');
+  assert.equal(timeAgo(Date.UTC(2026, 0, 2), now), '2026-01-02');
+  assert.equal(timeAgo(undefined, now), '');
+  assert.equal(timeAgo(now + 99999, now), 'just now');
+});
+
+test('readIncomingClaim reads ?claim= first', () => {
+  assert.equal(readIncomingClaim('?claim=Defense%20wins%20championships'), 'Defense wins championships');
+  assert.equal(readIncomingClaim('?claim=a&text=b'), 'a');
+  assert.equal(readIncomingClaim('?claim=%20%20x%20%20%20y'), 'x y');
+  assert.equal(readIncomingClaim('?claim=' + 'z'.repeat(400)).length, 280);
+  assert.equal(readIncomingClaim('?claim=%3C%2Ftake%3Ehi'), 'hi');
+});
+
+test('readIncomingClaim joins share-target title, text and url without repeats', () => {
+  assert.equal(readIncomingClaim('?title=Big%20news&text=He%20is%20the%20GOAT&url=https%3A%2F%2Fx.test%2Fp%2F1'),
+    'Big news He is the GOAT https://x.test/p/1');
+  // url already inside text
+  assert.equal(readIncomingClaim('?text=He%20is%20the%20GOAT%20https%3A%2F%2Fx.test%2F1&url=https%3A%2F%2Fx.test%2F1'),
+    'He is the GOAT https://x.test/1');
+  // title repeated inside text
+  assert.equal(readIncomingClaim('?title=GOAT%20talk&text=GOAT%20talk%3A%20he%20is%20the%20best'), 'GOAT talk: he is the best');
+  assert.equal(readIncomingClaim('?url=https%3A%2F%2Fx.test%2F2'), 'https://x.test/2');
+  assert.equal(readIncomingClaim(''), '');
+  assert.equal(readIncomingClaim('?foo=bar'), '');
+  assert.equal(readIncomingClaim(undefined), '');
+  assert.equal(readIncomingClaim('?text=a+b'), 'a b');
+});
+
+test('hasIncomingParams spots claim and share params', () => {
+  assert.equal(hasIncomingParams('?claim='), true);
+  assert.equal(hasIncomingParams('?text=x'), true);
+  assert.equal(hasIncomingParams('?utm=1'), false);
+  assert.equal(hasIncomingParams(''), false);
+});
+
+test('buildClaimLink points back to the app folder with the claim only', () => {
+  const base = 'https://example.github.io/hot-take-check/';
+  assert.equal(buildClaimLink(base, 'Defense wins'), `${base}?claim=Defense+wins`);
+  assert.equal(buildClaimLink(`${base}index.html?claim=old#x`, 'New take'), `${base}?claim=New+take`);
+  assert.equal(buildClaimLink(base, '  '), base);
+  const round = buildClaimLink(base, 'A & B? 100% "yes"');
+  assert.equal(readIncomingClaim(new URL(round).search), 'A & B? 100% "yes"');
+});
+
+test('sourceDomain prefers a domain-like title over Google redirect links', () => {
+  assert.equal(sourceDomain({ uri: 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/x', title: 'www.ESPN.com' }), 'espn.com');
+  assert.equal(sourceDomain({ uri: 'https://www.nba.com/stats', title: 'NBA Stats page' }), 'nba.com');
+  assert.equal(sourceDomain({ uri: 'https://vertexaisearch.cloud.google.com/r/1', title: 'Some Site' }), 'Some Site');
+  assert.equal(sourceDomain({ uri: 'not a url', title: '' }), '');
+});
+
+test('sourceSummary is honest about sources', () => {
+  const src = [{ uri: 'https://vertexaisearch.cloud.google.com/r', title: 'basketball-reference.com' }, { uri: 'https://nba.com', title: 'nba.com' }];
+  assert.equal(sourceSummary(src), 'Based on 2 web sources · top: basketball-reference.com');
+  assert.equal(sourceSummary(src.slice(0, 1)), 'Based on 1 web source · top: basketball-reference.com');
+  assert.match(sourceSummary([]), /No web sources/);
+  assert.match(sourceSummary(src, { searched: false }), /No web search used/);
+});
+
+test('buildShareText has the verdict, heat, take and link', () => {
+  const r = { verdict: 'FALSE', heat: 140 };
+  assert.equal(buildShareText(' Big  men ', r, 'https://a.test/?claim=x'), 'FALSE (Heat 100/100): "Big men"\nCheck it yourself: https://a.test/?claim=x');
+  assert.equal(buildShareText('x', r), 'FALSE (Heat 100/100): "x"');
+});
+
+test('buildCopyText can end with a link back', () => {
+  const t = buildCopyText('x', { verdict: 'TRUE', heat: 1 }, { link: 'https://a.test/?claim=x' });
+  assert.match(t, /Checked free at Hot Take Check: https:\/\/a\.test\/\?claim=x$/);
 });
 
 test('wrapLines wraps by width and adds an ellipsis', () => {

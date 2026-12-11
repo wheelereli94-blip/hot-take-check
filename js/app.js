@@ -1,5 +1,8 @@
 // UI wiring for Hot Take Check.
-import { seasonOptions, cleanTake, buildCopyText, addToHistory, clampHeat, MAX_TAKE_LENGTH } from './logic.js';
+import {
+  seasonOptions, cleanTake, buildCopyText, addToHistory, clampHeat, MAX_TAKE_LENGTH,
+  readIncomingClaim, hasIncomingParams, buildClaimLink, buildShareText, slimHistory, timeAgo,
+} from './logic.js';
 import { checkTake, DEFAULT_MODEL } from './gemini.js';
 import { drawCard, canvasToBlob, VERDICT_COLORS } from './card.js';
 
@@ -45,6 +48,14 @@ function remove(key) {
 function loadHistory() {
   try { const v = JSON.parse(load(STORE.history, '[]')); return Array.isArray(v) ? v : []; } catch { return []; }
 }
+/** Saves history; if storage is full, drops bulky fields, then older checks, until it fits. */
+function saveHistory(list) {
+  if (save(STORE.history, JSON.stringify(list))) return;
+  const slim = slimHistory(list);
+  for (let n = slim.length; n > 0; n = Math.floor(n / 2)) {
+    if (save(STORE.history, JSON.stringify(slim.slice(0, n)))) return;
+  }
+}
 
 const settings = () => ({
   apiKey: load(STORE.key, ''),
@@ -80,6 +91,17 @@ function updateCount() {
   els.count.textContent = `${els.take.value.length} / ${MAX_TAKE_LENGTH}`;
 }
 els.take.addEventListener('input', updateCount);
+
+// A claim can arrive in the address: ?claim= (a shared link back to the app) or
+// ?title=&text=&url= (Android "Share to" Hot Take Check). Fill the box, then tidy the address bar.
+const incoming = readIncomingClaim(location.search);
+if (incoming) {
+  els.take.value = incoming;
+  updateCount();
+}
+if (hasIncomingParams(location.search)) {
+  try { window.history.replaceState(null, '', location.pathname + location.hash); } catch { /* ignore */ }
+}
 
 function refreshSettingsUI() {
   const s = settings();
@@ -173,9 +195,25 @@ function selectedSize() {
   return document.querySelector('input[name="card-size"]:checked')?.value || 'tall';
 }
 
+// The PNG is made as soon as the card is drawn, so Share can run straight from the tap
+// (iPhone Safari refuses to open the share sheet after a long wait inside the click).
+let cardFile = null;
+let cardToken = 0;
+function prepareCardFile() {
+  const token = ++cardToken;
+  cardFile = null;
+  canvasToBlob(els.canvas)
+    .then((blob) => { if (token === cardToken) cardFile = new File([blob], fileName(), { type: 'image/png' }); })
+    .catch(() => { /* Share falls back to text, Download makes the image itself */ });
+}
+
 function redrawCard() {
   if (!current) return;
-  drawCard(els.canvas, { take: current.take, result: current.result, seasonLabel: current.seasonLabel, size: selectedSize() });
+  drawCard(els.canvas, {
+    take: current.take, result: current.result, seasonLabel: current.seasonLabel, size: selectedSize(),
+    sources: current.sources || [], searched: current.searched !== false,
+  });
+  prepareCardFile();
 }
 
 function renderResult(entry) {
@@ -206,7 +244,6 @@ function renderResult(entry) {
 
   renderSources(entry.sources || [], entry.suggestionsHtml || '');
   redrawCard();
-  els.shareBtn.hidden = !(navigator.canShare && navigator.share);
 }
 
 // ---- history ----
@@ -220,7 +257,8 @@ function renderHistory() {
     b.type = 'button';
     const v = document.createElement('span');
     v.className = 'h-verdict';
-    v.textContent = `${item.result?.verdict ?? ''} · Heat ${clampHeat(item.result?.heat)}`;
+    const when = timeAgo(item.at);
+    v.textContent = `${item.result?.verdict ?? ''} · Heat ${clampHeat(item.result?.heat)}${when ? ` · ${when}` : ''}`;
     v.style.color = VERDICT_COLORS[item.result?.verdict] || '';
     const t = document.createElement('span');
     t.className = 'h-take';
@@ -239,6 +277,8 @@ function renderHistory() {
 renderHistory();
 
 els.clearHistory.addEventListener('click', () => {
+  if (!loadHistory().length) return;
+  if (!window.confirm('Clear all saved checks on this device?')) return;
   remove(STORE.history);
   renderHistory();
 });
@@ -271,7 +311,7 @@ els.form.addEventListener('submit', async (e) => {
       at: Date.now(),
     };
     renderResult(entry);
-    save(STORE.history, JSON.stringify(addToHistory(loadHistory(), entry)));
+    saveHistory(addToHistory(loadHistory(), entry));
     renderHistory();
     setStatus(out.searchFellBack ? 'Done. Search was not available, so this was checked without it.' : '');
     els.result.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -290,10 +330,10 @@ function fileName() {
   return `hot-take-check-${selectedSize()}.png`;
 }
 
-els.downloadBtn.addEventListener('click', async () => {
-  if (!current) return;
+async function downloadCard() {
+  if (!current) return false;
   try {
-    const blob = await canvasToBlob(els.canvas);
+    const blob = cardFile || await canvasToBlob(els.canvas);
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -302,25 +342,47 @@ els.downloadBtn.addEventListener('click', async () => {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
+    return true;
   } catch (err) {
-    setStatus(err.message, 'error');
+    setStatus(err?.message || 'Could not make the image.', 'error');
+    return false;
   }
-});
+}
 
-els.shareBtn.addEventListener('click', async () => {
+els.downloadBtn.addEventListener('click', () => { downloadCard(); });
+
+function claimLink() {
+  return buildClaimLink(location.href, current.take);
+}
+
+// No share sheet (or it failed): copy the text with the link and save the image instead.
+async function shareFallback(text) {
+  const copied = await copyText(text);
+  const saved = await downloadCard();
+  if (copied && saved) setStatus('Copied the verdict and link, and saved the card image. Paste and attach it anywhere.');
+  else if (copied) setStatus('Copied the verdict and link. Paste it anywhere.');
+  else if (saved) setStatus('Saved the card image.');
+  else setStatus('Sharing did not work here. Try Copy as text instead.', 'error');
+}
+
+// No awaits before navigator.share: it must run in the same tap.
+els.shareBtn.addEventListener('click', () => {
   if (!current) return;
+  const text = buildShareText(current.take, current.result, claimLink());
+  if (typeof navigator.share !== 'function') { shareFallback(text); return; }
+  let sharing;
   try {
-    const blob = await canvasToBlob(els.canvas);
-    const file = new File([blob], fileName(), { type: 'image/png' });
-    const text = `${current.result.verdict} (Heat ${clampHeat(current.result.heat)}): "${current.take}"`;
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: 'Hot Take Check', text });
+    if (cardFile && typeof navigator.canShare === 'function' && navigator.canShare({ files: [cardFile] })) {
+      sharing = navigator.share({ files: [cardFile], title: 'Hot Take Check', text });
     } else {
-      await navigator.share({ title: 'Hot Take Check', text: buildCopyText(current.take, current.result, { seasonLabel: current.seasonLabel }) });
+      sharing = navigator.share({ title: 'Hot Take Check', text });
     }
   } catch (err) {
-    if (err?.name !== 'AbortError') setStatus('Sharing did not work here. Try Download PNG instead.', 'error');
+    sharing = Promise.reject(err);
   }
+  Promise.resolve(sharing).catch((err) => {
+    if (err?.name !== 'AbortError') shareFallback(text);
+  });
 });
 
 async function copyText(text) {
@@ -344,8 +406,15 @@ async function copyText(text) {
 
 els.copyBtn.addEventListener('click', async () => {
   if (!current) return;
-  const text = buildCopyText(current.take, current.result, { seasonLabel: current.seasonLabel, sources: current.sources || [] });
+  const text = buildCopyText(current.take, current.result, { seasonLabel: current.seasonLabel, sources: current.sources || [], link: claimLink() });
   const ok = await copyText(text);
   els.copyBtn.textContent = ok ? 'Copied!' : 'Copy failed';
   setTimeout(() => { els.copyBtn.textContent = 'Copy as text'; }, 1800);
 });
+
+// ---- install / offline (optional: the app works the same without it) ----
+if ('serviceWorker' in navigator) {
+  const register = () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => { /* not available here */ });
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register, { once: true });
+}

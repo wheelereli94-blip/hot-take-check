@@ -31,13 +31,28 @@ const longResult = {
 for (const size of ['tall', 'square']) {
   test(`card (${size}) draws inside the canvas with long text`, () => {
     const c = fakeCanvas();
-    drawCard(c, { take: 'word '.repeat(60).trim(), result: longResult, seasonLabel: 'Career', size });
+    const sources = [{ uri: 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc', title: 'basketball-reference.com' }, { uri: 'https://x.test/', title: 'x.test' }];
+    drawCard(c, { take: 'word '.repeat(60).trim(), result: longResult, seasonLabel: 'Career', size, sources });
     assert.equal(c.width, 1080);
     assert.equal(c.height, size === 'tall' ? 1350 : 1080);
     const footer = c.ctx.texts.find((t) => t.t === 'Checked free at Hot Take Check');
     assert.ok(footer, 'footer drawn');
-    const others = c.ctx.texts.filter((t) => t !== footer && t.t !== longResult.verdict);
-    for (const t of others) assert.ok(t.y + t.size <= c.height - 70, `"${t.t}" at y=${t.y} overlaps the footer`);
+    const src = c.ctx.texts.find((t) => t.t.startsWith('Based on 2 web sources'));
+    assert.ok(src, 'source line drawn');
+    assert.match(src.t, /basketball-reference\.com/);
+    const mark = c.ctx.texts.find((t) => t.t === 'by5.app');
+    assert.ok(mark, 'corner mark drawn');
+    const footerRow = new Set([footer, src, mark]);
+    // Footer row texts use a bottom baseline: their top edge is y - size.
+    const footerTopEdge = Math.min(...[...footerRow].map((t) => t.y - t.size));
+    const others = c.ctx.texts.filter((t) => !footerRow.has(t) && t.t !== longResult.verdict);
+    for (const t of others) assert.ok(t.y + t.size <= footerTopEdge - 4, `"${t.t}" at y=${t.y} overlaps the footer`);
     assert.ok(c.ctx.texts.some((t) => t.t === 'MOSTLY FALSE'));
   });
 }
+
+test('card says when no search was used', () => {
+  const c = fakeCanvas();
+  drawCard(c, { take: 'Defense wins', result: longResult, size: 'square', sources: [], searched: false });
+  assert.ok(c.ctx.texts.some((t) => /No web search used/.test(t.t)));
+});

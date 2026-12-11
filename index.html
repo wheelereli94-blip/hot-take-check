@@ -6,10 +6,33 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src https://generativelanguage.googleapis.com; frame-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Type a basketball hot take. Get a verdict, a heat score and the best stats for and against, ready to post.">
-  <meta name="theme-color" content="#0b0d12">
+  <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
   <title>Hot Take Check: NBA hot takes, checked</title>
+  <link rel="canonical" href="https://wheelereli94-blip.github.io/hot-take-check/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Hot Take Check">
+  <meta property="og:title" content="Hot Take Check: NBA hot takes, checked">
+  <meta property="og:description" content="Type a basketball hot take. Get a verdict, a heat score and the best stats for and against, ready to post. Free, runs in your browser.">
+  <meta property="og:url" content="https://wheelereli94-blip.github.io/hot-take-check/">
+  <meta property="og:image" content="https://wheelereli94-blip.github.io/hot-take-check/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hot Take Check: paste a hot take, get the verdict, the heat score and the real numbers.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hot Take Check: NBA hot takes, checked">
+  <meta name="twitter:description" content="Type a basketball hot take. Get a verdict, a heat score and the best stats for and against, ready to post.">
+  <meta name="twitter:image" content="https://wheelereli94-blip.github.io/hot-take-check/og-image.png">
+  <meta name="twitter:image:alt" content="Hot Take Check: paste a hot take, get the verdict, the heat score and the real numbers.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Hot Take">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="styles.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
 </head>
 <body>
   <a class="skip" href="#take">Skip to the take box</a>
@@ -79,7 +102,7 @@
         </div>
         <canvas id="card" width="1080" height="1350" aria-label="Verdict card preview" role="img"></canvas>
         <div class="btns">
-          <button type="button" id="share-btn" class="btn primary" hidden>Share</button>
+          <button type="button" id="share-btn" class="btn primary">Share</button>
           <button type="button" id="download-btn" class="btn">Download PNG</button>
           <button type="button" id="copy-btn" class="btn">Copy as text</button>
         </div>
@@ -98,10 +121,10 @@
     <section class="panel" aria-labelledby="history-heading">
       <div class="row-between">
         <h2 id="history-heading">Your last checks</h2>
-        <button type="button" id="clear-history" class="btn tiny">Clear</button>
+        <button type="button" id="clear-history" class="btn tiny">Clear all</button>
       </div>
       <ul id="history" class="history"></ul>
-      <p id="history-empty" class="muted small">No checks yet. They stay on this device only.</p>
+      <p id="history-empty" class="muted small">No checks yet. Your last 30 stay on this device only.</p>
     </section>
 
     <section class="panel" id="settings" aria-labelledby="settings-heading">
@@ -137,7 +160,7 @@
   <footer class="foot">
     <p>Not affiliated with the NBA. Verdicts are AI opinions and can be wrong: check the sources.</p>
     <p class="muted small">Runs in your browser with your own Gemini key. No accounts, no tracking.</p>
-    <!-- CREDIT LINE PLACEHOLDER: add a "made by" credit line here later. -->
+    <p class="small made"><a href="https://by5.app/" target="_blank" rel="noopener">Made with BY5</a></p>
   </footer>
 
   <script type="module" src="js/app.js"></script>

@@ -1,5 +1,5 @@
 // Draws the shareable verdict card on a canvas. Text only: no logos or photos.
-import { wrapLines, clampHeat } from './logic.js';
+import { wrapLines, clampHeat, sourceSummary } from './logic.js';
 
 export const SIZES = {
   tall: { width: 1080, height: 1350, label: 'Tall (1080x1350)' },
@@ -78,7 +78,7 @@ function statBlock(ctx, { x, y, w, label, color, stat, compact, maxH }) {
 }
 
 /** Draws the card onto `canvas` and returns it. */
-export function drawCard(canvas, { take, result, seasonLabel = '', size = 'tall' }) {
+export function drawCard(canvas, { take, result, seasonLabel = '', size = 'tall', sources = [], searched = true }) {
   const { width: W, height: H } = SIZES[size] || SIZES.tall;
   const compact = size === 'square';
   canvas.width = W;
@@ -193,18 +193,27 @@ export function drawCard(canvas, { take, result, seasonLabel = '', size = 'tall'
   }
 
   // Top stat for / against
-  const footerTop = H - 84;
+  const footerTop = H - 120;
   const gap = 18;
   const maxH = Math.max(110, (footerTop - y - gap) / 2);
   y = statBlock(ctx, { x: M, y, w: W - M * 2, label: 'FOR', color: '#22c55e', stat: result.statsFor?.[0], compact, maxH }) + gap;
   statBlock(ctx, { x: M, y, w: W - M * 2, label: 'AGAINST', color: '#ef4444', stat: result.statsAgainst?.[0], compact, maxH });
 
-  // Footer
+  // Footer: where the numbers came from (keeps the card honest), then the app name.
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
+  ctx.fillStyle = '#b8bfcc';
+  ctx.font = font(600, 24);
+  const srcLine = wrapLines(sourceSummary(sources, { searched }), W - M * 2, measure, 1)[0] || '';
+  ctx.fillText(srcLine, W / 2, H - 74);
   ctx.fillStyle = '#8a93a6';
   ctx.font = font(700, 26);
   ctx.fillText('Checked free at Hot Take Check', W / 2, H - 36);
+  // Small, quiet maker mark in the corner.
+  ctx.textAlign = 'right';
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  ctx.font = font(600, 18);
+  ctx.fillText('by5.app', W - 24, H - 12);
   return canvas;
 }
 
