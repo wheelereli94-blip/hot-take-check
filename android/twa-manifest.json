@@ -1,0 +1,56 @@
+{
+  "packageId": "app.by5.hottakecheck",
+  "host": "wheelereli94-blip.github.io",
+  "name": "Hot Take Check",
+  "launcherName": "Hot Take",
+  "display": "standalone",
+  "themeColor": "#0B0D12",
+  "themeColorDark": "#0B0D12",
+  "navigationColor": "#0B0D12",
+  "navigationColorDark": "#0B0D12",
+  "navigationDividerColor": "#0B0D12",
+  "navigationDividerColorDark": "#0B0D12",
+  "backgroundColor": "#0B0D12",
+  "enableNotifications": false,
+  "startUrl": "/hot-take-check/",
+  "iconUrl": "https://wheelereli94-blip.github.io/hot-take-check/icons/icon-512.png",
+  "maskableIconUrl": "https://wheelereli94-blip.github.io/hot-take-check/icons/icon-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://wheelereli94-blip.github.io/hot-take-check/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://wheelereli94-blip.github.io/hot-take-check/",
+  "minSdkVersion": 24,
+  "shareTarget": {
+    "action": "https://wheelereli94-blip.github.io/hot-take-check/",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}

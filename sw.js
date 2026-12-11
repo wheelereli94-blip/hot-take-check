@@ -1,7 +1,7 @@
 // Service worker for Hot Take Check: lets the app install and open offline.
 // Paths are relative so it works under /hot-take-check/ on GitHub Pages.
 // Bump VERSION when the app shell changes so old caches are dropped.
-const VERSION = 'htc-v1';
+const VERSION = 'htc-v2';
 const SHELL = [
   './',
   'index.html',
@@ -11,6 +11,7 @@ const SHELL = [
   'js/gemini.js',
   'js/card.js',
   'manifest.webmanifest',
+  'privacy.html',
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',

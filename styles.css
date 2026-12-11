@@ -167,3 +167,11 @@ details[open] summary::after { content: "–"; }
 @media (display-mode: standalone) {
   .top { padding-top: 16px; }
 }
+
+/* Privacy page (privacy.html) */
+.policy { max-width: 46rem; margin-left: auto; margin-right: auto; line-height: 1.6; }
+.policy > section { margin-top: 16px; }
+.policy h2 { margin-top: 0; }
+.policy .policy-title { margin-top: 16px; }
+.policy li + li { margin-top: 6px; }
+.foot-links a { display: inline-flex; align-items: center; min-height: 44px; }
