@@ -1,5 +1,7 @@
 # Hot Take Check
 
+**Use it free in your browser: <https://wheelereli94-blip.github.io/hot-take-check/>** (no sign-up, no ads; the AI part uses your own free Google key).
+
 Type a basketball hot take. Get a verdict card — **TRUE / MOSTLY TRUE / DEBATABLE / MOSTLY FALSE / FALSE** with a 0–100 **heat** score — plus the best stats for and against, ready to post in replies and group chats.
 
 Not affiliated with any league or team. Text only: no team logos, league logos or player photos.
