@@ -44,6 +44,8 @@ After you install it on Android, **Hot Take Check** shows up in the share menu o
 - Your history (last 30 checks) stays in your browser's localStorage. Use **Clear all** to delete it, and **Remove key** to delete the key.
 - The offline cache (service worker) stores only the app's own files. Calls to Google are never cached.
 
+- **BY5 links:** the only BY5 link is the small "Made with BY5" footer credit (no link on the result card). It carries UTM tags that say only which tool and spot the click came from (built in `js/by5-link.js`).
+
 ## Google Search grounding: what we found (checked December 2026)
 
 Sources: <https://ai.google.dev/gemini-api/docs/google-search> and <https://ai.google.dev/gemini-api/docs/pricing>

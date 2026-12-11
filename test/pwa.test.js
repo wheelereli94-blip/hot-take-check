@@ -40,7 +40,7 @@ test('page links the manifest, previews and every element the app uses', () => {
   assert.match(html, /property="og:image" content="https:\/\/[^"]+\/og-image\.png"/);
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
   assert.ok(exists('og-image.png'));
-  assert.match(html, /href="https:\/\/by5\.app\/" target="_blank" rel="noopener">Made with BY5</);
+  assert.match(html, /href="https:\/\/by5\.app\/\?utm_source=hot-take-check[^"]*" target="_blank" rel="noopener">Made with BY5</);
   const ids = [...read('js/app.js').matchAll(/\$\('([\w-]+)'\)/g)].map((m) => m[1]);
   assert.ok(ids.length > 20);
   for (const id of ids) assert.match(html, new RegExp(`id="${id}"`), `#${id} missing from index.html`);

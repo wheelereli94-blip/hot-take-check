@@ -6,6 +6,7 @@ import {
 import { checkTake, DEFAULT_MODEL } from './gemini.js';
 import { drawCard, canvasToBlob, VERDICT_COLORS } from './card.js';
 import { reportMailto } from './report-link.js';
+import { by5HomeLink } from './by5-link.js';
 
 const STORE = {
   key: 'htc.apiKey',
@@ -29,13 +30,16 @@ const els = {
   result: $('result'), staleNote: $('stale-note'), verdict: $('verdict'), heatNum: $('heat-num'),
   heatMeter: $('heat-meter'), heatBar: $('heat-bar'), ruling: $('ruling'), unsureNote: $('unsure-note'),
   statsFor: $('stats-for'), statsAgainst: $('stats-against'), realAnswer: $('real-answer'),
-  reportResult: $('report-result'),
+  reportResult: $('report-result'), by5Footer: $('by5-footer'),
   canvas: $('card'), shareBtn: $('share-btn'), downloadBtn: $('download-btn'), copyBtn: $('copy-btn'),
   sourcesWrap: $('sources-wrap'), sources: $('sources'), suggestionsWrap: $('suggestions-wrap'), suggestions: $('suggestions'),
   history: $('history'), historyEmpty: $('history-empty'), clearHistory: $('clear-history'),
   settingsDetails: $('settings-details'), apiKey: $('api-key'), toggleKey: $('toggle-key'), model: $('model'),
   useSearch: $('use-search'), saveSettings: $('save-settings'), forgetKey: $('forget-key'), settingsMsg: $('settings-msg'),
 };
+
+// The only BY5 link: the small footer credit. Its tags say only which tool and spot.
+els.by5Footer.href = by5HomeLink('hot-take-check', 'footer');
 
 // ---- storage helpers (localStorage can throw in private modes) ----
 function load(key, fallback) {
