@@ -2,7 +2,7 @@
 import { buildPrompt, getResponseText, extractGrounding, blockedReason, classifyApiError, parseModelText } from './logic.js';
 
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
-export const DEFAULT_MODEL = 'gemini-3.1-flash-lite';
+export const DEFAULT_MODEL = 'gemini-2.5-flash'; // free tier includes Google Search grounding (500 a day); Gemini 3 free tier does not
 const TIMEOUT_MS = 90000;
 
 export class CheckError extends Error {
