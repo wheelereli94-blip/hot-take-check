@@ -183,8 +183,7 @@ details[open] summary::after { content: "–"; }
 /* ---------- Shared BY5 tool extras: embed mode, sponsor slot, about text, intro card, stats and webhook ---------- */
 /* Embed mode (?embed=1): hide the page's own header and footer. */
 html.embed [data-chrome] { display: none !important; }
-.powered-by { margin: 12px auto; font-size: 0.85rem; text-align: center; }
-.powered-by[hidden], .sponsor-slot[hidden] { display: none; }
+.sponsor-slot[hidden] { display: none; }
 /* Empty spot for a sponsor card or ad unit later (turned on in js/config.js). */
 .sponsor-slot { margin: 16px 0; min-height: 0; }
 .about-tool { margin: 28px 0 8px; line-height: 1.5; }

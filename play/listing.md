@@ -16,7 +16,7 @@ Hot Take Check
 Type a basketball hot take. Get a verdict, a heat score and the stats.
 ```
 
-## Full description (1809/4000)
+## Full description (1795/4000)
 
 ```
 Settle the group chat. Type a basketball hot take and Hot Take Check gives you a verdict card you can post in replies and group chats.
@@ -48,8 +48,6 @@ Free app; uses your own free Gemini API key. Get one at aistudio.google.com and 
 Verdicts are AI opinions and can be wrong. Check the sources.
 
 Text only: no team logos, league logos or player photos. Not affiliated with or endorsed by any league, team or player.
-
-Made by BY5.
 ```
 
 ## Category
@@ -63,7 +61,7 @@ Pick up to 5 from Play Console's own tag list (Store presence > Store settings).
 ## Contact details
 
 - Email: info@by5.app
-- Website: https://by5.app/
+- Website: https://by5.app/ (developer contact page Play asks for; the app itself shows no BY5 promotion)
 - Privacy policy: https://wheelereli94-blip.github.io/hot-take-check/privacy.html
 
 ## Content rating (IARC questionnaire answers)
@@ -104,7 +102,7 @@ Does the app collect or share any of the required user data types? **Yes.** Data
 | Data type (Play category) | Collected | Shared | Required or optional | Why |
 |---|---|---|---|---|
 | Other user-generated content (App activity) | Yes, the take text and time frame, when the user taps Check it | No | Required for the core feature | App functionality: check the take with Gemini and Google Search |
-| App interactions (App activity) | Yes: coarse events such as app opened, result made, result shared, AI request failed (category only), BY5 link clicked; no content | No (PostHog processes it as BY5's service provider) | Required (on by default; users can turn it off in Settings) | Analytics |
+| App interactions (App activity) | Yes: coarse events such as app opened, result made, result shared, AI request failed (category only); no content | No (PostHog processes it as BY5's service provider) | Required (on by default; users can turn it off in Settings) | Analytics |
 | Crash logs (App info and performance) | Yes: error type, a short cleaned message (keys, emails, long numbers and URL queries removed) and file:line | No | Required (same switch) | Analytics, App functionality (fixing bugs) |
 | Diagnostics (App info and performance) | Yes: app version, platform (web, home-screen app or Android app), screen-size group, browser language | No | Required (same switch) | Analytics, App functionality |
 | Device or other IDs | Yes: a random ID the app makes and stores on the device; not the advertising ID, Android ID or any hardware ID | No | Required (same switch) | Analytics |

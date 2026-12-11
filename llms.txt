@@ -1,6 +1,6 @@
 # Hot Take Check
 
-> Free basketball hot take checker. Get a verdict, a heat score and the best stats for and against, ready to post. A free web and Android app made by BY5 (https://by5.app/).
+> Free basketball hot take checker. Get a verdict, a heat score and the best stats for and against, ready to post. A free web and Android app.
 
 Hot Take Check rates a basketball hot take. Type the take, pick the time frame, and get a verdict, a heat score from 0 to 100, the best stats for and against, and the real answer, with sources when Google Search is on.
 
@@ -29,4 +29,4 @@ Basketball fans who want to settle an argument or post a take with stats.
 - [Hot Take Check](https://wheelereli94-blip.github.io/hot-take-check/): open the app in any browser.
 - [Embed it on your site](https://wheelereli94-blip.github.io/hot-take-check/embed.html): one iframe with `?embed=1`, plus postMessage events for height and results.
 - [Privacy policy](https://wheelereli94-blip.github.io/hot-take-check/privacy.html): what is stored, what is sent, and how to turn stats off.
-- [BY5](https://by5.app/): software for local service businesses (scheduling, quotes, invoices), free to start. Contact: info@by5.app.
+- Contact: info@by5.app (the app's operator, BY5).

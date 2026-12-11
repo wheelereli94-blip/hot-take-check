@@ -30,7 +30,7 @@ test('config has one place for the PostHog host and public key, and ads start of
 
 test('event list stays small (free PostHog allowance is shared with BY5)', () => {
   assert.deepEqual([...EVENTS].sort(), [
-    '$exception', 'app_opened', 'by5_link_clicked', 'embed_loaded', 'first_result', 'install_prompt_shown',
+    '$exception', 'app_opened', 'by5_link_clicked', 'embed_loaded', 'feature_used', 'first_result', 'install_prompt_shown',
     'installed', 'key_saved', 'report_clicked', 'result_created', 'result_failed', 'result_shared', 'webhook_sent',
   ]);
   assert.equal(DAILY_CAP, 200);

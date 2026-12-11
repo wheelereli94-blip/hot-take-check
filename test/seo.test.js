@@ -19,13 +19,13 @@ const meta = (src, attr, name) => {
 };
 const jsonLd = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
 
-test('title and description: short, plain, free, made by BY5', () => {
+test('title and description: short, plain, free, with no BY5 promotion', () => {
   const title = decode(html.match(/<title>([^<]*)<\/title>/)[1]);
   assert.ok(title.length > 10 && title.length < 60, `title is ${title.length} chars: ${title}`);
   const desc = meta(html, 'name', 'description');
   assert.ok(desc && desc.length <= 155, `description is ${desc && desc.length} chars`);
   assert.match(desc, /free/i);
-  assert.match(`${title} ${desc}`, /BY5/);
+  assert.doesNotMatch(`${title} ${desc}`, /BY5/);
   assert.match(html, /<html lang="en"/);
 });
 
@@ -67,9 +67,9 @@ test('JSON-LD: SoftwareApplication (free, by BY5) and a three-question FAQ', () 
   }
 });
 
-test('visible, crawlable "What this does" text, BY5 line and noscript text', () => {
+test('visible, crawlable "What this does" text and noscript text, no BY5 line', () => {
   assert.match(html, /<h2[^>]*>What this does<\/h2>/);
-  assert.match(html, /Part of BY5's free tools/);
+  assert.doesNotMatch(html, /Part of BY5's free tools/);
   assert.match(html, /<noscript>[\s\S]*?\S[\s\S]*?<\/noscript>/);
   assert.match(html, /href="embed\.html"/);
 });
@@ -85,7 +85,7 @@ test('settings have the stats switch and the webhook field', () => {
 
 test('embed and sponsor pieces are in place, and nothing frame-busts', () => {
   assert.match(html, /<script src="js\/embed-early\.js"><\/script>/);
-  assert.match(html, /id="powered-by"[^>]*hidden/);
+  assert.doesNotMatch(html, /id="powered-by"/);
   const slot = html.match(/<aside id="sponsor-slot"[^>]*>([\s\S]*?)<\/aside>/);
   assert.ok(slot, 'sponsor slot');
   assert.match(slot[0], /hidden/);
@@ -109,7 +109,9 @@ test('llms.txt follows llmstxt.org and links the right pages', () => {
   assert.match(t, /^# \S/);
   assert.match(t, /\n> \S/);
   assert.match(t, /\n## /);
-  for (const u of [CONFIG.url, `${CONFIG.url}privacy.html`, `${CONFIG.url}embed.html`, 'https://by5.app/']) assert.ok(t.includes(u), `llms.txt links ${u}`);
+  for (const u of [CONFIG.url, `${CONFIG.url}privacy.html`, `${CONFIG.url}embed.html`]) assert.ok(t.includes(u), `llms.txt links ${u}`);
+  assert.doesNotMatch(t, /https?:\/\/(www\.)?by5\.app/, 'llms.txt has no BY5 promo link');
+  assert.match(t, /info@by5\.app/, 'contact stays');
 });
 
 test('sitemap.xml lists the app, privacy and embed pages', () => {
@@ -122,7 +124,7 @@ test('sitemap.xml lists the app, privacy and embed pages', () => {
 
 test('embed.html gives the copy-paste iframe and the resize listener', () => {
   const e = read('embed.html');
-  const snippet = iframeSnippet(CONFIG.url, `${CONFIG.appName} by BY5`).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const snippet = iframeSnippet(CONFIG.url, CONFIG.appName).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   assert.ok(e.includes(snippet), 'iframe snippet');
   assert.match(e, /by5-tool/);
   assert.match(e, /resize/);

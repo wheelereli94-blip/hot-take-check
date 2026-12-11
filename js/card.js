@@ -209,11 +209,6 @@ export function drawCard(canvas, { take, result, seasonLabel = '', size = 'tall'
   ctx.fillStyle = '#8a93a6';
   ctx.font = font(700, 26);
   ctx.fillText('Checked free at Hot Take Check', W / 2, H - 36);
-  // Small, quiet maker mark in the corner.
-  ctx.textAlign = 'right';
-  ctx.fillStyle = 'rgba(255,255,255,0.28)';
-  ctx.font = font(600, 18);
-  ctx.fillText('by5.app', W - 24, H - 12);
   return canvas;
 }
 

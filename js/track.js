@@ -20,7 +20,7 @@ import { CONFIG } from './config.js';
 export const EVENTS = new Set([
   'app_opened', 'key_saved', 'first_result', 'result_created', 'result_shared', 'result_failed',
   'install_prompt_shown', 'installed', 'by5_link_clicked', 'embed_loaded', 'webhook_sent',
-  'report_clicked', '$exception',
+  'report_clicked', 'feature_used', '$exception',
 ]);
 export const DAILY_CAP = 200;
 export const FLUSH_AT = 20;

@@ -2,8 +2,10 @@
 // Same file in every free BY5 tool. Run with: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { CONFIG } from '../js/config.js';
-import { isEmbedMode, embedMessage, poweredByUrl, iframeSnippet, MESSAGE_SOURCE } from '../js/embed.js';
+import * as embed from '../js/embed.js';
+const { isEmbedMode, embedMessage, iframeSnippet, MESSAGE_SOURCE } = embed;
 import { cleanWebhookUrl, webhookPayload, sendWebhook, scrubKeys } from '../js/webhook.js';
 import { referralUrl, isReferralUrl } from '../js/referral.js';
 import { by5LinkInfo } from '../js/extras.js';
@@ -22,12 +24,9 @@ test('embed messages carry only coarse summary fields', () => {
   assert.deepEqual(embedMessage('x', 'ready'), { source: 'by5-tool', app: 'x', type: 'ready' });
 });
 
-test('Powered by BY5 link uses embed utm tags', () => {
-  const u = new URL(poweredByUrl(CONFIG.app));
-  assert.equal(u.origin, 'https://by5.app');
-  assert.equal(u.searchParams.get('utm_medium'), 'embed');
-  assert.equal(u.searchParams.get('utm_content'), 'embed');
-  assert.equal(u.searchParams.get('utm_source'), CONFIG.app);
+test('embed mode has no "Powered by BY5" link in this tool', () => {
+  assert.equal(embed.poweredByUrl, undefined);
+  assert.doesNotMatch(readFileSync(new URL('../js/embed.js', import.meta.url), 'utf8'), /by5-link|powered-by/);
 });
 
 test('iframe snippet', () => {

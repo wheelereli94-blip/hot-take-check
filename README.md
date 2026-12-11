@@ -44,7 +44,7 @@ After you install it on Android, **Hot Take Check** shows up in the share menu o
 - Your history (last 30 checks) stays in your browser's localStorage. Use **Clear all** to delete it, and **Remove key** to delete the key.
 - The offline cache (service worker) stores only the app's own files. Calls to Google are never cached.
 
-- **BY5 links:** the only BY5 link is the small "Made with BY5" footer credit (no link on the result card). It carries UTM tags that say only which tool and spot the click came from (built in `js/by5-link.js`).
+- **No BY5 promotion:** this tool shows no BY5 links, credits or "Powered by" lines, in the app, the embed, the share card or llms.txt (a test checks this). BY5 is named only as the operator and contact on the privacy page and in data-handling notes. `js/by5-link.js` is kept, unused, so it stays the same as in the other tools.
 
 ## Google Search grounding: what we found (checked December 2026)
 
@@ -121,7 +121,7 @@ MIT. See [LICENSE](LICENSE).
 Anonymous usage stats go to PostHog (the same project BY5 uses) by plain `fetch`/`sendBeacon` calls in
 `js/track.js`, with no PostHog script or SDK. Events: `app_opened`, `key_saved`, `first_result`,
 `result_created`, `result_shared`, `result_failed`, `install_prompt_shown`, `installed`,
-`by5_link_clicked`, `embed_loaded`, `webhook_sent`, `report_clicked` and `$exception` (errors, at most 5 a
+`by5_link_clicked` (never fires here: this tool has no BY5 links), `embed_loaded`, `webhook_sent`, `report_clicked` and `$exception` (errors, at most 5 a
 session). Each carries a random ID stored on the device (`hot-take-check-anon-id`), the app name and version, the page
 address without query or hash, the referring domain, first-touch `utm_*` tags, platform (`web`, `installed` or
 `twa`), a screen-width group and the browser language. Property values must be short tokens, so free text,
@@ -140,10 +140,10 @@ batched and sent when the page is hidden or every 20 events. No cookies, autocap
 Any site can show the tool in an iframe with `?embed=1`; see `embed.html` for the copy-paste code:
 
 ```html
-<iframe src="https://wheelereli94-blip.github.io/hot-take-check/?embed=1" loading="lazy" style="width:100%;border:0;min-height:640px" title="Hot Take Check by BY5"></iframe>
+<iframe src="https://wheelereli94-blip.github.io/hot-take-check/?embed=1" loading="lazy" style="width:100%;border:0;min-height:640px" title="Hot Take Check"></iframe>
 ```
 
-Embed mode hides the header and footer and shows a small "Powered by BY5" link. The page posts
+Embed mode hides the header and footer (no BY5 credit is shown). The page posts
 `{ source: 'by5-tool', app, type: 'ready' | 'resize' | 'result', height, summary }` to the parent window; `summary`
 only holds coarse fields (the heat score range and verdict level, never your take or the AI's words).
 

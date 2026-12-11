@@ -1,4 +1,4 @@
-// Tests for the links to by5.app (js/by5-link.js) and where this app shows them. Run with: node --test
+// Tests for js/by5-link.js (kept, unused here) and that this app shows no BY5 promotion. Run with: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,12 +12,6 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const REPO = 'hot-take-check';
 const UTM = `utm_source=${REPO}&utm_medium=free-app&utm_campaign=free-tools`;
-
-// Every link this app should show, and the file it is in.
-const EXPECTED = [
-  ['index.html', by5HomeLink(REPO, 'footer')],
-  ['privacy.html', by5HomeLink(REPO, 'footer')],
-];
 
 /** All <a> tags in a page that point at by5.app, with &amp; turned back into &. */
 function by5Anchors(html) {
@@ -56,31 +50,35 @@ test('sign-up, find-a-pro and home links match the agreed format exactly', () =>
   assert.equal(by5HomeLink(REPO, 'footer'), `https://by5.app/?${UTM}&utm_content=footer`);
 });
 
-test('this app shows the expected BY5 links, built the same way as by5-link.js', () => {
-  for (const [file, href] of EXPECTED) {
-    const hrefs = by5Anchors(read(file)).map((a) => a.href);
-    assert.ok(hrefs.includes(href), `${file} links to ${href}\nfound: ${hrefs.join('\n')}`);
+test('hot-take-check shows no BY5 promotion: no by5.app link in index.html outside the privacy page', () => {
+  const html = read('index.html');
+  assert.deepEqual(by5Anchors(html), [], 'no <a> to by5.app in index.html');
+  // Nothing visible links or points to by5.app either (JSON-LD publisher data is not a link).
+  const body = html.slice(html.indexOf('<body'));
+  assert.doesNotMatch(body, /https?:\/\/(www\.)?by5\.app/);
+  for (const line of [/Part of BY5's free tools/i, /Made with BY5/i, /Powered by BY5/i, /See BY5/i, /free to start/i]) {
+    assert.doesNotMatch(html, line);
   }
+  assert.doesNotMatch(read('js/app.js'), /by5-link|by5HomeLink|by5-footer/);
+  assert.doesNotMatch(read('js/card.js'), /by5/i, 'no BY5 mark on the share card');
 });
 
-test('every by5.app link opens in a new tab safely; app links carry this tool\'s UTM tags', () => {
-  for (const file of ['index.html', 'privacy.html']) {
-    const html = read(file);
-    const anchors = by5Anchors(html);
-    assert.ok(anchors.length > 0, `${file} has BY5 links`);
-    for (const { tag, href } of anchors) {
-      assert.match(tag, /target="_blank"/, tag);
-      assert.match(tag, /rel="noopener"/, tag);
-      if (file === 'index.html') {
-        if (href.includes('utm_medium=embed&')) { assert.match(href, /utm_content=embed(&|$)/, href); continue; } // "Powered by BY5" in embed mode
-        assert.ok(href.includes(UTM), `${file}: ${href} carries UTM tags`);
-        assert.match(href, /utm_content=(result|footer|home|about)(&|$)/, href);
-      }
-    }
-    assert.doesNotMatch(html, /href="https:\/\/by5\.app[^"]*&(?!amp;)/, `${file} writes & as &amp; in BY5 links`);
-    const made = [...html.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>Made with BY5<\/a>/g)].map((m) => m[1].replace(/&amp;/g, '&'));
-    assert.ok(made.length > 0, `${file} keeps the Made with BY5 link`);
-    for (const href of made) assert.equal(href, by5HomeLink(REPO, 'footer'), `${file} Made with BY5 link`);
+test('the embed page, llms.txt and README carry no BY5 promo link or credit', () => {
+  const embedHtml = read('embed.html');
+  assert.deepEqual(by5Anchors(embedHtml), []);
+  assert.doesNotMatch(embedHtml, /Powered by BY5|Made by BY5|by BY5|\| BY5/);
+  assert.doesNotMatch(read('llms.txt'), /https?:\/\/(www\.)?by5\.app|made by BY5/i);
+  assert.doesNotMatch(read('README.md'), /Powered by BY5" link|title="Hot Take Check by BY5"/);
+});
+
+test('the privacy page keeps BY5 as the legal operator and contact, without a promo link', () => {
+  const p = read('privacy.html');
+  assert.match(p, /made and operated by BY5 \(<a href="https:\/\/by5\.app\/"[^>]*>by5\.app<\/a>\)/);
+  assert.match(p, /<p>BY5, <a href="mailto:info@by5\.app">info@by5\.app<\/a>, <a href="https:\/\/by5\.app\/"/);
+  assert.doesNotMatch(p, /Made with BY5|utm_source=/);
+  for (const { tag } of by5Anchors(p)) {
+    assert.match(tag, /target="_blank"/, tag);
+    assert.match(tag, /rel="noopener"/, tag);
   }
 });
 
@@ -90,20 +88,6 @@ test('BY5 wording is honest: no claim that this tool is already inside BY5', () 
   assert.doesNotMatch(html, /by5-cta[^>]*role="dialog"|alert\(/, 'no pop-ups');
 });
 
-test('service worker precaches by5-link.js, privacy explains the tags, README mentions the links', () => {
+test('by5-link.js stays (unused) and precached, so it matches the other tools', () => {
   assert.match(read('sw.js'), /'(\.\/)?js\/by5-link\.js'/);
-  assert.match(read('privacy.html'), /Links to by5\.app[^<]*tags that tell BY5 which tool[^<]*nothing about you/);
-  assert.match(read('README.md'), /BY5 links/);
-  assert.match(read('js/app.js'), /from '\.\/by5-link\.js'/);
-});
-
-test('hot-take-check keeps BY5 to the footer credit, the "Part of BY5\'s free tools" line and the embed-only credit, nothing on the result card', () => {
-  const html = read('index.html');
-  const anchors = by5Anchors(html);
-  assert.equal(anchors.length, 3);
-  assert.ok(anchors.some((a) => /utm_content=footer/.test(a.href)));
-  assert.ok(anchors.some((a) => /utm_content=about/.test(a.href)));
-  assert.ok(anchors.some((a) => /utm_medium=embed/.test(a.href)));
-  const result = html.slice(html.indexOf('id="result"'), html.indexOf('</section>', html.indexOf('id="result"')));
-  assert.doesNotMatch(result, /https:\/\/by5\.app/);
 });

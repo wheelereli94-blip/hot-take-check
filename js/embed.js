@@ -1,12 +1,11 @@
 // Embed mode: open the tool with ?embed=1 inside an <iframe> on any site.
-// The page hides its header and footer, shows a small "Powered by BY5" link, and tells the
+// The page hides its header and footer (this tool shows no BY5 credit there), and tells the
 // parent page when it is ready, when its height changes and when a result is made:
 //   window.parent.postMessage({ source: 'by5-tool', app, type: 'ready'|'resize'|'result', height, summary }, '*')
 // summary only ever holds coarse fields (counts, modes, yes/no). Never files, photos,
-// document text, AI text or amounts. Same file in every tool.
+// document text, AI text or amounts. Hot Take Check's copy has no "Powered by BY5" link.
 
 import { sanitizeProps } from './track.js';
-import { by5Link } from './by5-link.js';
 
 export const MESSAGE_SOURCE = 'by5-tool';
 
@@ -23,15 +22,10 @@ export function embedMessage(app, type, { height, summary } = {}) {
   return msg;
 }
 
-/** "Powered by BY5" link with embed utm tags. */
-export function poweredByUrl(app) {
-  return by5Link('/', { utm_source: app, utm_medium: 'embed', utm_campaign: 'free-tools', utm_content: 'embed' });
-}
-
 /** The iframe snippet sites copy. */
 export function iframeSnippet(url, title) {
   const src = `${String(url).replace(/[?#].*$/, '')}?embed=1`;
-  const t = String(title || 'BY5 free tool').replace(/[<>"&]/g, '');
+  const t = String(title || 'Free tool').replace(/[<>"&]/g, '');
   return `<iframe src="${src}" loading="lazy" style="width:100%;border:0;min-height:640px" title="${t}"></iframe>`;
 }
 
@@ -65,12 +59,6 @@ export function setupEmbed({ app, onLoaded } = {}) {
   state.on = true;
   state.app = app;
   document.documentElement.classList.add('embed');
-  const link = document.getElementById('powered-by');
-  if (link) {
-    const a = link.querySelector('a');
-    if (a) a.href = poweredByUrl(app);
-    link.hidden = false;
-  }
   const queue = () => { if (!state.raf) state.raf = requestAnimationFrame(sendResize); };
   try { new ResizeObserver(queue).observe(document.body); } catch { window.addEventListener('resize', queue); }
   post('ready', { height: pageHeight() });

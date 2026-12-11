@@ -40,9 +40,8 @@ for (const size of ['tall', 'square']) {
     const src = c.ctx.texts.find((t) => t.t.startsWith('Based on 2 web sources'));
     assert.ok(src, 'source line drawn');
     assert.match(src.t, /basketball-reference\.com/);
-    const mark = c.ctx.texts.find((t) => t.t === 'by5.app');
-    assert.ok(mark, 'corner mark drawn');
-    const footerRow = new Set([footer, src, mark]);
+    assert.ok(!c.ctx.texts.some((t) => /by5/i.test(t.t)), 'no BY5 mark on the share card');
+    const footerRow = new Set([footer, src]);
     // Footer row texts use a bottom baseline: their top edge is y - size.
     const footerTopEdge = Math.min(...[...footerRow].map((t) => t.y - t.size));
     const others = c.ctx.texts.filter((t) => !footerRow.has(t) && t.t !== longResult.verdict);
