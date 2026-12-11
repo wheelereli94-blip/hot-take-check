@@ -203,20 +203,20 @@ export function blockedReason(apiJson) {
 
 /**
  * Sorts an API error into a plain message.
- * kind: 'key' | 'rate' | 'grounding' | 'blocked' | 'model' | 'other'
+ * kind: 'key' | 'rate' | 'grounding' | 'blocked' | 'model' | 'other' (gemini.js adds 'network' and 'timeout')
  */
 export function classifyApiError(status, body, usedSearch) {
   const msg = String(body?.error?.message ?? (typeof body === 'string' ? body : '') ?? '');
   const reason = JSON.stringify(body?.error?.details ?? '');
   const lower = `${msg} ${reason}`.toLowerCase();
   if (/api_key_invalid|api key not valid|api key expired|invalid api key/.test(lower) || status === 401) {
-    return { kind: 'key', message: 'That API key did not work. Check it in Settings, or get a new free key.' };
+    return { kind: 'key', message: 'That API key did not work. Check it in Settings, or make a new free key at aistudio.google.com/apikey.' };
   }
   if (usedSearch && /google_search|google search|grounding|search_request|search tool|tool.*not (supported|enabled|available)/.test(lower)) {
     return { kind: 'grounding', message: 'Search is not available for this key or model.' };
   }
   if (status === 429 || /resource_exhausted|quota/.test(lower)) {
-    return { kind: 'rate', message: 'Too many checks for now (Google rate limit). Wait a minute and try again.' };
+    return { kind: 'rate', message: 'Your free Gemini key hit Google\'s rate limit for now. Wait a minute and try again.' };
   }
   if (status === 403) {
     return { kind: 'key', message: 'This key is not allowed to use the Gemini API. Check it in Settings.' };

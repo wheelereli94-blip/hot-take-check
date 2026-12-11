@@ -75,7 +75,7 @@ h3 { font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; margin
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin: 16px 0; }
 .label { display: block; font-weight: 700; margin: 14px 0 6px; }
 .label:first-child { margin-top: 0; }
-textarea, input[type="text"], input[type="password"], select {
+textarea, input[type="text"], input[type="password"], input[type="url"], select {
   width: 100%; font: inherit; color: var(--text); background: var(--panel-2);
   border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
 }
@@ -179,3 +179,34 @@ details[open] summary::after { content: "–"; }
 /* "Report this result" link next to AI results (Google Play AI content policy). */
 .report-link { font-size: 0.85rem; color: var(--muted, inherit); text-decoration: underline; }
 .report-row { margin: 8px 0 0; }
+
+/* ---------- Shared BY5 tool extras: embed mode, sponsor slot, about text, intro card, stats and webhook ---------- */
+/* Embed mode (?embed=1): hide the page's own header and footer. */
+html.embed [data-chrome] { display: none !important; }
+.powered-by { margin: 12px auto; font-size: 0.85rem; text-align: center; }
+.powered-by[hidden], .sponsor-slot[hidden] { display: none; }
+/* Empty spot for a sponsor card or ad unit later (turned on in js/config.js). */
+.sponsor-slot { margin: 16px 0; min-height: 0; }
+.about-tool { margin: 28px 0 8px; line-height: 1.5; }
+.about-tool h2 { font-size: 1.1rem; margin: 0 0 6px; }
+.about-tool p { margin: 0 0 8px; }
+.extras h3, .extras h4 { margin: 18px 0 6px; font-size: 1rem; }
+.extras input[type="url"] { width: 100%; box-sizing: border-box; min-height: 44px; }
+.extras .extras-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.extras .extras-check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; }
+.extras .extras-check input { width: 22px; height: 22px; margin: 0; }
+#webhook-msg.bad { font-weight: 700; }
+dialog.onboard { max-width: 28rem; width: calc(100% - 32px); border: 0; border-radius: 14px; padding: 20px 22px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3); }
+dialog.onboard::backdrop { background: rgba(0, 0, 0, 0.45); }
+dialog.onboard h2 { margin: 0 0 8px; font-size: 1.25rem; }
+dialog.onboard ol { padding-left: 1.3rem; line-height: 1.5; margin: 0 0 12px; }
+dialog.onboard li { margin-bottom: 6px; }
+.onboard-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.onboard-btn { min-height: 44px; padding: 8px 18px; border-radius: 10px; font: inherit; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+/* embed.html help page */
+.embed-doc { max-width: 760px; margin: 0 auto; padding: 16px; line-height: 1.55; }
+.embed-doc pre { overflow-x: auto; padding: 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); white-space: pre-wrap; word-break: break-word; font-size: 0.85rem; }
+.embed-doc code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }

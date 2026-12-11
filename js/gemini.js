@@ -37,8 +37,8 @@ async function callOnce({ apiKey, model, take, seasonText, useSearch }) {
       signal: controller.signal,
     });
   } catch (err) {
-    if (err?.name === 'AbortError') throw new CheckError('other', 'This took too long. Try again.');
-    throw new CheckError('other', 'Could not reach Google. Check your internet connection and try again.');
+    if (err?.name === 'AbortError') throw new CheckError('timeout', 'This took too long. Try again.');
+    throw new CheckError('network', 'Could not reach Google. Check your internet connection and try again.');
   } finally {
     clearTimeout(timer);
   }

@@ -77,7 +77,7 @@ test('on-screen text, tags, manifest, README and Play files say basketball, not 
     assert.doesNotMatch(read(f), /\bNBA\b/, `${f} should not name the league`);
   }
   const html = read('index.html');
-  assert.match(html, /<title>Hot Take Check: basketball hot takes, checked<\/title>/);
+  assert.match(html, /<title>Hot Take Check: Free Basketball Take Checker \| BY5<\/title>/);
   assert.match(html, /Type a basketball hot take\./);
   assert.match(html, /Not affiliated with any league or team\./);
   assert.match(read('README.md'), /Not affiliated with any league or team\./);

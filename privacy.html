@@ -25,7 +25,8 @@
     <section class="panel">
       <h2>The short version</h2>
       <ul>
-        <li>No account, no ads, no analytics and no tracking. We (BY5) run no server for this app and never receive your takes.</li>
+        <li>No account and no ads. We (BY5) run no server for this app and never receive your takes.</li>
+        <li>The app sends anonymous usage stats (a random ID made on your device and which features get used, never your takes, the verdict, stats, sources or any other AI result) to PostHog, which processes them for BY5. You can turn them off in Settings. See <a href="#usage-statistics">Usage statistics</a>.</li>
         <li>Your history and settings are saved only in your browser on your device.</li>
         <li>Only when you tap <strong>Check it</strong>, your take is sent from your device straight to Google's Gemini API, using your own key. Google may run Google Searches about it to find current stats.</li>
       </ul>
@@ -59,12 +60,36 @@
       <h2>What we don't do</h2>
       <ul>
         <li>No accounts or sign-in.</li>
-        <li>No analytics, ads, trackers or cookies, and no third-party scripts.</li>
-        <li>No server of ours: BY5 does not receive, store, sell or share your data.</li>
+        <li>No ads, no cookies, no advertising IDs, no third-party scripts, no session recording and no heatmaps. The only stats are the anonymous usage events described under <a href="#usage-statistics">Usage statistics</a>.</li>
+        <li>No server of ours: BY5 does not receive or store your takes. We never sell or rent any data, and we don't use it for advertising.</li>
         <li>The app's files are hosted on GitHub Pages (wheelereli94-blip.github.io). Like any web host, GitHub may log basic technical details, such as your IP address, when your device downloads the app's files. We don't receive or use those logs. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub Privacy Statement</a>.</li>
       </ul>
       <p><strong>Reporting a result:</strong> the <strong>Report this result</strong> link opens an email to <a href="mailto:info@by5.app">info@by5.app</a> in your own email app, so reports reach us only by email and only with what you choose to send.</p>
       <p><strong>Links to BY5:</strong> Links to by5.app carry tags that tell BY5 which tool the visit came from, and nothing about you.</p>
+    </section>
+
+    <section class="panel" id="usage-statistics">
+      <h2>Usage statistics</h2>
+      <p>To learn which features people use and to find errors, the app sends a few anonymous usage events to PostHog, an analytics service in the United States that processes them on BY5's behalf. This is on by default and you can turn it off at any time.</p>
+      <ul>
+        <li><strong>Events sent:</strong> app opened, key saved (never the key), first result, result made, result shared (and whether by share sheet, download or copy), result failed (only a category such as bad key, rate limit, no connection or blocked), install prompt shown, app installed, BY5 link clicked (which spot and which page), opened as an embed, webhook sent (worked or not), report link clicked, and app errors (the error type, a short message with anything that looks like a key, email address, long number or web address details removed, and the file and line).</li>
+        <li><strong>Sent with each event:</strong> a random ID made by the app and stored on your device (not your name, email, phone number, advertising ID or device ID), the app name and version, the page address without anything after ? or #, the domain of the site that sent you here, campaign tags (utm_source and similar) from the link you first arrived on, whether you use the website, the home-screen app or the Android app, a screen-size group (small, medium or large), your browser language, and coarse details such as a count range like "2-5".</li>
+        <li><strong>Never sent:</strong> your takes, the verdict, stats, sources or any other AI result, your Gemini key, your name, email address or phone number, or your location. We ask PostHog not to look up a location from your IP address. Like any web request, your IP address reaches PostHog's servers when events are sent; we don't send it as data and we don't use it.</li>
+        <li><strong>Limits:</strong> no cookies, no session recording, no heatmaps and no click-by-click tracking, and at most 200 events per device per day.</li>
+        <li><strong>Turn it off:</strong> uncheck <strong>Share anonymous usage stats</strong> in Settings. If your browser sends Global Privacy Control (GPC), stats are off automatically. Stats are also off when the app runs on a local computer for testing.</li>
+        <li><strong>Keeping and deleting:</strong> PostHog keeps events for the standard retention period of BY5's PostHog project and then deletes them. Email <a href="mailto:info@by5.app">info@by5.app</a> with the random ID shown in Settings to have its events deleted sooner.</li>
+        <li><strong>No selling, no ads:</strong> we never sell this data or use it for advertising, and there are no ads in the app today. If that ever changes, we will update this policy first.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Webhooks</h2>
+      <p>Only if you set one. In <strong>Settings</strong> you can enter your own webhook address (https only). After each result, the app sends a JSON message from your device straight to that address, with the app name, version and time. It includes the check you see: your take, the time frame, the verdict, heat score, ruling, stats for and against and the sources list The data goes to the address you enter, not to BY5, and what happens to it there is up to whoever runs that address. Your Gemini key is never sent. The address is saved only in this browser; remove it in Settings to stop.</p>
+    </section>
+
+    <section class="panel">
+      <h2>When the app is embedded on another site</h2>
+      <p>Other websites can show this app inside their own page. There, the app tells that page its height and, after a result, the heat score range and verdict level, never your take or the AI's words. Everything else in this policy still applies, and that site's own privacy policy covers the rest of its page.</p>
     </section>
 
     <section class="panel">
@@ -77,17 +102,18 @@
     <section class="panel">
       <h2>How to delete your data</h2>
       <ul>
+        <li>In <strong>Settings</strong>, <strong>Reset my stats ID</strong> deletes the random usage-stats ID from this browser (a new one is made only if stats stay on), and <strong>Remove</strong> next to the webhook deletes the webhook address.</li>
         <li>Under your history, <strong>Clear all</strong> deletes your saved checks.</li>
         <li>In <strong>Settings</strong>, <strong>Remove key</strong> deletes your key.</li>
         <li>Or clear this site's data in your browser settings. In Chrome on Android: Settings, Site settings, All sites, wheelereli94-blip.github.io, then Clear and reset. This also clears the data of the other free BY5 tools on this site.</li>
         <li>If you installed the Android app, uninstall it from your phone. The data is kept by your browser (Chrome) for the site, so also clear the site's data as above, or accept Chrome's offer to clear it if it shows one after you uninstall.</li>
       </ul>
-      <p>Because we never receive your data, there is nothing on our side to delete.</p>
+      <p>We never receive your work, so there is nothing of it on our side to delete. The only data on our side is the anonymous usage stats: to have the events for your random ID deleted, email <a href="mailto:info@by5.app">info@by5.app</a> with the ID shown in Settings, and we will delete them.</p>
     </section>
 
     <section class="panel">
       <h2>Children</h2>
-      <p>This app is not meant for children under 13, and we don't knowingly collect information from anyone, including children. If you think a child has used the app, clearing the data as above removes everything it saved.</p>
+      <p>This app is not meant for children under 13, and we don't knowingly collect personal information from anyone, including children. If you think a child has used the app, clearing the data as above removes everything it saved, and the anonymous usage stats ID can be deleted as described above.</p>
     </section>
 
     <section class="panel">

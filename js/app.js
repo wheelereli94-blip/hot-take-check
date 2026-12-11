@@ -7,6 +7,12 @@ import { checkTake, DEFAULT_MODEL } from './gemini.js';
 import { drawCard, canvasToBlob, VERDICT_COLORS } from './card.js';
 import { reportMailto } from './report-link.js';
 import { by5HomeLink } from './by5-link.js';
+import { CONFIG } from './config.js';
+import { track, trackResult, trackShare } from './track.js';
+import { errorCategory } from './errors.js';
+import { referralUrl } from './referral.js';
+import { setupEmbed, postEmbedResult } from './embed.js';
+import { setupExtras, sendToWebhook, trackKeySaved } from './extras.js';
 
 const STORE = {
   key: 'htc.apiKey',
@@ -98,6 +104,14 @@ function updateCount() {
 }
 els.take.addEventListener('input', updateCount);
 
+// Stats, webhook settings, intro card and embed mode. Runs before the address bar is tidied
+// below, so first-touch utm tags and ?embed=1 are read first.
+setupExtras({
+  hasKey: () => Boolean(settings().apiKey),
+  openSettings: () => { els.settingsDetails.open = true; els.apiKey.focus(); },
+});
+setupEmbed({ app: CONFIG.app, onLoaded: () => track('embed_loaded') });
+
 // A claim can arrive in the address: ?claim= (a shared link back to the app) or
 // ?title=&text=&url= (Android "Share to" Hot Take Check). Fill the box, then tidy the address bar.
 const incoming = readIncomingClaim(location.search);
@@ -139,6 +153,7 @@ els.saveSettings.addEventListener('click', () => {
     && save(STORE.model, model)
     && save(STORE.search, String(els.useSearch.checked));
   els.settingsMsg.textContent = ok ? 'Saved on this device.' : 'Could not save (your browser may block storage).';
+  if (ok && key) trackKeySaved();
   refreshSettingsUI();
 });
 
@@ -328,14 +343,40 @@ els.form.addEventListener('submit', async (e) => {
     saveHistory(addToHistory(loadHistory(), entry));
     renderHistory();
     setStatus(out.searchFellBack ? 'Done. Search was not available, so this was checked without it.' : '');
+    afterCheck(entry);
     els.result.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (err) {
+    track('result_failed', { kind: 'check', error: errorCategory(err) });
     setStatus(err?.message || 'Something went wrong. Try again.', 'error');
     if (err?.kind === 'key' || err?.kind === 'model') els.settingsDetails.open = true;
   } finally {
     els.checkBtn.disabled = false;
   }
 });
+
+// Stats get the verdict level and heat only, never the take. The webhook gets the take and the
+// verdict the person sees; embed hosts get the verdict and heat.
+function verdictToken(v) {
+  return String(v || '').toLowerCase().replace(/[^a-z]+/g, '_').replace(/^_|_$/g, '') || 'unknown';
+}
+function afterCheck(entry) {
+  const r = entry.result || {};
+  const heat = Math.max(0, Math.min(100, Math.round(Number(r.heat) || 0)));
+  trackResult({ kind: 'check', verdict: verdictToken(r.verdict), heat: Math.round(heat / 10) * 10, searched: Boolean(entry.searched) });
+  sendToWebhook({
+    type: 'check',
+    take: entry.take,
+    time_frame: entry.seasonLabel,
+    verdict: r.verdict,
+    heat,
+    ruling: r.ruling,
+    real_answer: r.real_answer,
+    stats_for: r.stats_for,
+    stats_against: r.stats_against,
+    searched: Boolean(entry.searched),
+  });
+  postEmbedResult({ kind: 'check', verdict: verdictToken(r.verdict), heat });
+}
 
 // ---- card + sharing ----
 document.querySelectorAll('input[name="card-size"]').forEach((r) => r.addEventListener('change', redrawCard));
@@ -363,16 +404,21 @@ async function downloadCard() {
   }
 }
 
-els.downloadBtn.addEventListener('click', () => { downloadCard(); });
+els.downloadBtn.addEventListener('click', () => { downloadCard().then((ok) => { if (ok) trackShare('downloaded', { what: 'card' }); }); });
 
 function claimLink() {
-  return buildClaimLink(location.href, current.take);
+  // Adds the referral tags so BY5 can count visits from shared links (nothing about the sharer).
+  const link = new URL(buildClaimLink(location.href, current.take));
+  const tags = new URL(referralUrl(link.origin + link.pathname, CONFIG.app));
+  for (const [k, v] of tags.searchParams) link.searchParams.set(k, v);
+  return link.href;
 }
 
 // No share sheet (or it failed): copy the text with the link and save the image instead.
 async function shareFallback(text) {
   const copied = await copyText(text);
   const saved = await downloadCard();
+  if (copied || saved) trackShare(saved ? 'downloaded' : 'copied', { what: 'card' });
   if (copied && saved) setStatus('Copied the verdict and link, and saved the card image. Paste and attach it anywhere.');
   else if (copied) setStatus('Copied the verdict and link. Paste it anywhere.');
   else if (saved) setStatus('Saved the card image.');
@@ -394,7 +440,7 @@ els.shareBtn.addEventListener('click', () => {
   } catch (err) {
     sharing = Promise.reject(err);
   }
-  Promise.resolve(sharing).catch((err) => {
+  Promise.resolve(sharing).then(() => trackShare('shared', { what: 'card' }), (err) => {
     if (err?.name !== 'AbortError') shareFallback(text);
   });
 });
@@ -423,6 +469,7 @@ els.copyBtn.addEventListener('click', async () => {
   const text = buildCopyText(current.take, current.result, { seasonLabel: current.seasonLabel, sources: current.sources || [], link: claimLink() });
   const ok = await copyText(text);
   els.copyBtn.textContent = ok ? 'Copied!' : 'Copy failed';
+  if (ok) trackShare('copied', { what: 'text' });
   setTimeout(() => { els.copyBtn.textContent = 'Copy as text'; }, 1800);
 });
 

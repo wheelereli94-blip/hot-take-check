@@ -1,0 +1,32 @@
+# Hot Take Check
+
+> Free basketball hot take checker. Get a verdict, a heat score and the best stats for and against, ready to post. A free web and Android app made by BY5 (https://by5.app/).
+
+Hot Take Check rates a basketball hot take. Type the take, pick the time frame, and get a verdict, a heat score from 0 to 100, the best stats for and against, and the real answer, with sources when Google Search is on.
+
+## What it does
+
+- Type a basketball hot take (up to 280 characters) and pick a time frame.
+- Get a verdict, a heat score from 0 to 100, the strongest stats for and against, and the real answer.
+- Optional Google Search grounding for current stats, with sources listed.
+- Share a verdict card as an image or text; last 30 checks kept on the device.
+- Uses the visitor's own Google Gemini key.
+
+## Who it is for
+
+Basketball fans who want to settle an argument or post a take with stats.
+
+## How data is handled
+
+- No account and no sign-up. Free to use.
+- The visitor's work is saved only in their own browser on their device.
+- AI features use the visitor's own Google Gemini API key, saved only in their browser. Content goes from the browser straight to Google's Gemini API, never to BY5, and only when the visitor asks.
+- Anonymous usage stats (a random device ID and coarse events like "a result was made", never files, text, results, names, emails or location) go to PostHog on BY5's behalf. Visitors can turn them off in Settings; Global Privacy Control is honored.
+- Optional webhook: a visitor can send their own results to an https address they choose.
+
+## Links
+
+- [Hot Take Check](https://wheelereli94-blip.github.io/hot-take-check/): open the app in any browser.
+- [Embed it on your site](https://wheelereli94-blip.github.io/hot-take-check/embed.html): one iframe with `?embed=1`, plus postMessage events for height and results.
+- [Privacy policy](https://wheelereli94-blip.github.io/hot-take-check/privacy.html): what is stored, what is sent, and how to turn stats off.
+- [BY5](https://by5.app/): software for local service businesses (scheduling, quotes, invoices), free to start. Contact: info@by5.app.
