@@ -1,0 +1,10 @@
+{
+  "name": "hot-take-check",
+  "private": true,
+  "type": "module",
+  "description": "Static web app. No dependencies; this file only tells Node to treat .js as ES modules for tests.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}

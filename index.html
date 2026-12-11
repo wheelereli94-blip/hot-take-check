@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src https://generativelanguage.googleapis.com; frame-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Type a basketball hot take. Get a verdict, a heat score and the best stats for and against, ready to post.">
+  <meta name="theme-color" content="#0b0d12">
+  <title>Hot Take Check: NBA hot takes, checked</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip" href="#take">Skip to the take box</a>
+  <header class="top">
+    <h1>Hot Take <span>Check</span></h1>
+    <p class="tag">Type an NBA hot take. Get the verdict and the real numbers.</p>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="take-heading">
+      <h2 id="take-heading" class="sr-only">Check a take</h2>
+      <form id="take-form" novalidate>
+        <label for="take" class="label">Your hot take</label>
+        <textarea id="take" name="take" rows="3" maxlength="280" placeholder="e.g. He is the best shooter of all time and it isn't close" required aria-describedby="take-count"></textarea>
+        <div class="row-between">
+          <span id="take-count" class="muted small" aria-live="polite">0 / 280</span>
+        </div>
+
+        <div class="examples" role="group" aria-label="Example takes">
+          <span class="muted small">Try one:</span>
+          <div id="examples" class="chips"></div>
+        </div>
+
+        <label for="season" class="label">Time frame</label>
+        <select id="season" name="season"></select>
+
+        <button type="submit" id="check-btn" class="btn primary big">Check it</button>
+        <p id="key-hint" class="muted small" hidden>First add your free Gemini key in <a href="#settings" id="open-settings">Settings</a>.</p>
+      </form>
+    </section>
+
+    <section id="status" class="status" role="status" aria-live="polite" hidden></section>
+
+    <section id="result" class="panel result" aria-labelledby="result-heading" hidden>
+      <h2 id="result-heading" class="sr-only">Result</h2>
+      <p id="stale-note" class="note" hidden></p>
+      <div class="verdict-row">
+        <div id="verdict" class="verdict"></div>
+        <div class="heat">
+          <div class="heat-top"><span>Heat</span><strong id="heat-num"></strong></div>
+          <div class="meter" role="meter" id="heat-meter" aria-valuemin="0" aria-valuemax="100" aria-label="Heat score"><div id="heat-bar"></div></div>
+        </div>
+      </div>
+      <p id="ruling" class="ruling"></p>
+      <p id="unsure-note" class="note" hidden>The checker was not sure about some numbers. Double-check before you post.</p>
+
+      <div class="stats">
+        <div>
+          <h3 class="for">For the take</h3>
+          <ul id="stats-for" class="stat-list"></ul>
+        </div>
+        <div>
+          <h3 class="against">Against the take</h3>
+          <ul id="stats-against" class="stat-list"></ul>
+        </div>
+      </div>
+
+      <div class="real">
+        <h3>The real answer</h3>
+        <p id="real-answer"></p>
+      </div>
+
+      <div class="share">
+        <div class="size-pick" role="radiogroup" aria-label="Card size">
+          <label><input type="radio" name="card-size" value="tall" checked> Tall</label>
+          <label><input type="radio" name="card-size" value="square"> Square</label>
+        </div>
+        <canvas id="card" width="1080" height="1350" aria-label="Verdict card preview" role="img"></canvas>
+        <div class="btns">
+          <button type="button" id="share-btn" class="btn primary" hidden>Share</button>
+          <button type="button" id="download-btn" class="btn">Download PNG</button>
+          <button type="button" id="copy-btn" class="btn">Copy as text</button>
+        </div>
+      </div>
+
+      <div id="sources-wrap" class="sources" hidden>
+        <h3>Sources Google found</h3>
+        <ol id="sources"></ol>
+        <div id="suggestions-wrap" hidden>
+          <p class="muted small">Google searches used:</p>
+          <iframe id="suggestions" title="Google search suggestions" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="history-heading">
+      <div class="row-between">
+        <h2 id="history-heading">Your last checks</h2>
+        <button type="button" id="clear-history" class="btn tiny">Clear</button>
+      </div>
+      <ul id="history" class="history"></ul>
+      <p id="history-empty" class="muted small">No checks yet. They stay on this device only.</p>
+    </section>
+
+    <section class="panel" id="settings" aria-labelledby="settings-heading">
+      <details id="settings-details">
+        <summary><h2 id="settings-heading">Settings</h2></summary>
+        <label for="api-key" class="label">Your Gemini API key</label>
+        <div class="key-row">
+          <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
+          <button type="button" id="toggle-key" class="btn tiny" aria-pressed="false">Show</button>
+        </div>
+        <p class="muted small">
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a free key</a>.
+          Your key is saved only in this browser and sent only to Google.
+          On the free tier, Google may use what you send to improve its products.
+        </p>
+
+        <label for="model" class="label">Model</label>
+        <input id="model" type="text" autocomplete="off" spellcheck="false">
+        <p class="muted small">Default: <code>gemini-3.1-flash-lite</code>. Some models only allow search on a paid key; if search is not allowed, the app checks without it and tells you.</p>
+
+        <label class="check"><input id="use-search" type="checkbox" checked> Use Google Search for current stats</label>
+        <p class="muted small">Turn off to skip search. Stats may be out of date.</p>
+
+        <div class="btns">
+          <button type="button" id="save-settings" class="btn primary">Save</button>
+          <button type="button" id="forget-key" class="btn">Remove key</button>
+        </div>
+        <p id="settings-msg" class="muted small" role="status" aria-live="polite"></p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Not affiliated with the NBA. Verdicts are AI opinions and can be wrong: check the sources.</p>
+    <p class="muted small">Runs in your browser with your own Gemini key. No accounts, no tracking.</p>
+    <!-- CREDIT LINE PLACEHOLDER: add a "made by" credit line here later. -->
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

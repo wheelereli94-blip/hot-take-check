@@ -1,0 +1,43 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { drawCard } from '../js/card.js';
+
+// Minimal fake 2D context: records text positions, measures 0.55em per character.
+function fakeCanvas() {
+  const texts = [];
+  let size = 16;
+  const ctx = new Proxy({
+    texts,
+    set font(f) { size = Number(/(\d+)px/.exec(f)?.[1] || 16); },
+    get font() { return `${size}px`; },
+    measureText: (s) => ({ width: String(s).length * size * 0.55 }),
+    fillText: (t, x, y) => texts.push({ t, x, y, size }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+  }, {
+    get(target, prop) { return prop in target ? target[prop] : () => {}; },
+    set(target, prop, value) { if (prop === 'font') target.font = value; return true; },
+  });
+  return { width: 0, height: 0, getContext: () => ctx, ctx };
+}
+
+const longResult = {
+  verdict: 'MOSTLY FALSE', heat: 88,
+  ruling: 'The numbers point the other way on almost every measure that matters for this argument here.',
+  statsFor: [{ stat: '402 made threes in a single regular season, the most ever recorded', meaning: 'Shows unmatched volume when the team leaned on the shot every single night of the season' }],
+  statsAgainst: [{ stat: '38.1% from three across the full career sample and playoffs', meaning: 'Others hit at a higher rate over a long stretch, which weakens the claim of being clearly the best' }],
+  realAnswer: 'x', unsure: false,
+};
+
+for (const size of ['tall', 'square']) {
+  test(`card (${size}) draws inside the canvas with long text`, () => {
+    const c = fakeCanvas();
+    drawCard(c, { take: 'word '.repeat(60).trim(), result: longResult, seasonLabel: 'Career', size });
+    assert.equal(c.width, 1080);
+    assert.equal(c.height, size === 'tall' ? 1350 : 1080);
+    const footer = c.ctx.texts.find((t) => t.t === 'Checked free at Hot Take Check');
+    assert.ok(footer, 'footer drawn');
+    const others = c.ctx.texts.filter((t) => t !== footer && t.t !== longResult.verdict);
+    for (const t of others) assert.ok(t.y + t.size <= c.height - 70, `"${t.t}" at y=${t.y} overlaps the footer`);
+    assert.ok(c.ctx.texts.some((t) => t.t === 'MOSTLY FALSE'));
+  });
+}

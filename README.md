@@ -1,0 +1,64 @@
+# Hot Take Check
+
+Type a basketball hot take. Get a verdict card — **TRUE / MOSTLY TRUE / DEBATABLE / MOSTLY FALSE / FALSE** with a 0–100 **heat** score — plus the best stats for and against, ready to post in replies and group chats.
+
+Not affiliated with the NBA. Text only: no team logos, league logos or player photos.
+
+## What it does
+
+- Checks your take with Google Gemini, using Google Search grounding so the stats are current.
+- Shows the verdict, heat score (how bold the take is), a one-line ruling, 3 stats for, 3 stats against, and "the real answer".
+- Lists the source links Google returned for the search.
+- Draws a shareable card (1080×1350 or 1080×1080). Download the PNG, share it from your phone, or copy the result as text.
+- Keeps your last 10 checks on your device.
+
+## How to use
+
+1. Get a free Gemini API key at <https://aistudio.google.com/apikey> and paste it in **Settings**.
+2. Type a take (or tap an example) and pick a time frame.
+3. Tap **Check it**, then share the card or copy the text.
+
+## Privacy
+
+- No server, no accounts, no tracking. The page runs fully in your browser.
+- Your key is saved only in your browser's localStorage and sent only to Google's Gemini API (`generativelanguage.googleapis.com`).
+- Your take is sent to Google to be checked. **On the free tier, Google may use what you send to improve its products.** See Google's terms for details.
+- Your history (last 10 checks) stays in your browser's localStorage. Use **Clear** to delete it, and **Remove key** to delete the key.
+
+## Google Search grounding: what we found (checked December 2026)
+
+Sources: <https://ai.google.dev/gemini-api/docs/google-search> and <https://ai.google.dev/gemini-api/docs/pricing>
+
+- The app calls `POST https://generativelanguage.googleapis.com/v1beta/models/MODEL:generateContent` with `"tools": [{"google_search": {}}]` and reads `candidates[0].groundingMetadata` (`groundingChunks[].web.uri/title`, `webSearchQueries`, `searchEntryPoint.renderedContent`). The search docs page now mainly shows a newer `interactions` endpoint (citations as `url_citation` annotations), but this app uses `generateContent` as specified; if Google retires `groundingMetadata` there, `js/logic.js#extractGrounding` is the one place to update.
+- **Free tier:** the pricing page lists Search grounding as **"Not available"** on the free tier for Gemini 3 models, including **Gemini 3.1 Flash-Lite** (the default model here). Gemini 2.5 Flash and 2.5 Flash-Lite list grounding as free up to 500 requests per day on the free tier.
+- **Paid tier:** Gemini 3 models get 5,000 grounded search queries per month free (shared across Gemini 3), then $14 per 1,000 search queries; one prompt can trigger several queries.
+- So with a free key and the default model, the first try with search will usually fail; the app then retries **without** search and shows "Stats may be out of date". Free-key users who want search can set the model to `gemini-2.5-flash` in Settings.
+- The docs do not say whether JSON mode (`responseSchema`) works together with search on all models, so with search on the app asks for strict JSON in the prompt and parses it defensively. With search off it uses `responseMimeType: application/json`.
+- Google's terms ask apps to show the search suggestions it returns; the app shows `searchEntryPoint.renderedContent` in a sandboxed frame under the sources.
+
+## Run locally
+
+It is a static site with no build step. ES modules need a local web server (opening the file directly will not work):
+
+```sh
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
+
+Tests (no installs, Node 20+):
+
+```sh
+node --test
+```
+
+## Files
+
+- `index.html`, `styles.css` — the page.
+- `js/app.js` — UI wiring, settings, history, share/download/copy.
+- `js/gemini.js` — the Gemini API call, with retry without search.
+- `js/card.js` — draws the verdict card on a canvas.
+- `js/logic.js` — pure logic (prompt, parsing, heat clamp, sources, copy text) with tests in `test/`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
