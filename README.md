@@ -2,7 +2,7 @@
 
 Type a basketball hot take. Get a verdict card — **TRUE / MOSTLY TRUE / DEBATABLE / MOSTLY FALSE / FALSE** with a 0–100 **heat** score — plus the best stats for and against, ready to post in replies and group chats.
 
-Not affiliated with the NBA. Text only: no team logos, league logos or player photos.
+Not affiliated with any league or team. Text only: no team logos, league logos or player photos.
 
 ## What it does
 

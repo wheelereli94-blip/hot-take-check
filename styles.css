@@ -175,3 +175,7 @@ details[open] summary::after { content: "–"; }
 .policy .policy-title { margin-top: 16px; }
 .policy li + li { margin-top: 6px; }
 .foot-links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* "Report this result" link next to AI results (Google Play AI content policy). */
+.report-link { font-size: 0.85rem; color: var(--muted, inherit); text-decoration: underline; }
+.report-row { margin: 8px 0 0; }

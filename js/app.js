@@ -5,6 +5,7 @@ import {
 } from './logic.js';
 import { checkTake, DEFAULT_MODEL } from './gemini.js';
 import { drawCard, canvasToBlob, VERDICT_COLORS } from './card.js';
+import { reportMailto } from './report-link.js';
 
 const STORE = {
   key: 'htc.apiKey',
@@ -15,7 +16,7 @@ const STORE = {
 
 const EXAMPLES = [
   'He is the greatest shooter of all time and it is not close',
-  'Big men do not matter in the modern NBA',
+  'Big men do not matter in modern basketball',
   'Defense wins championships',
   'The midrange jumper is a bad shot',
   'This year\'s MVP race is already over',
@@ -28,6 +29,7 @@ const els = {
   result: $('result'), staleNote: $('stale-note'), verdict: $('verdict'), heatNum: $('heat-num'),
   heatMeter: $('heat-meter'), heatBar: $('heat-bar'), ruling: $('ruling'), unsureNote: $('unsure-note'),
   statsFor: $('stats-for'), statsAgainst: $('stats-against'), realAnswer: $('real-answer'),
+  reportResult: $('report-result'),
   canvas: $('card'), shareBtn: $('share-btn'), downloadBtn: $('download-btn'), copyBtn: $('copy-btn'),
   sourcesWrap: $('sources-wrap'), sources: $('sources'), suggestionsWrap: $('suggestions-wrap'), suggestions: $('suggestions'),
   history: $('history'), historyEmpty: $('history-empty'), clearHistory: $('clear-history'),
@@ -244,6 +246,14 @@ function renderResult(entry) {
 
   renderSources(entry.sources || [], entry.suggestionsHtml || '');
   redrawCard();
+  // Play AI content policy: "Report this result" opens an email draft with this take and the
+  // AI's verdict (capped, editable before sending). Never the API key.
+  els.reportResult.href = reportMailto('Hot Take Check', [
+    `Take: ${entry.take}`,
+    `Verdict: ${result.verdict} (heat ${heat}/100)`,
+    result.ruling ? `Ruling: ${result.ruling}` : '',
+    result.realAnswer ? `Real answer: ${result.realAnswer}` : '',
+  ].filter(Boolean).join('\n'));
 }
 
 // ---- history ----
