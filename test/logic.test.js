@@ -233,8 +233,8 @@ test('sourceDomain prefers a domain-like title over Google redirect links', () =
 
 test('sourceSummary is honest about sources', () => {
   const src = [{ uri: 'https://vertexaisearch.cloud.google.com/r', title: 'basketball-reference.com' }, { uri: 'https://nba.com', title: 'nba.com' }];
-  assert.equal(sourceSummary(src), 'Based on 2 web sources · top: basketball-reference.com');
-  assert.equal(sourceSummary(src.slice(0, 1)), 'Based on 1 web source · top: basketball-reference.com');
+  assert.equal(sourceSummary(src), 'Based on 2 web sources, top: basketball-reference.com');
+  assert.equal(sourceSummary(src.slice(0, 1)), 'Based on 1 web source, top: basketball-reference.com');
   assert.match(sourceSummary([]), /No web sources/);
   assert.match(sourceSummary(src, { searched: false }), /No web search used/);
 });

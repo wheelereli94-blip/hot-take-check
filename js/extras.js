@@ -9,6 +9,7 @@ import {
 } from './track.js';
 import { cleanWebhookUrl, webhookPayload, sendWebhook } from './webhook.js';
 import { setupOnboarding, forgetOnboarding } from './onboarding.js';
+import { openKeyHelp } from './keyhelp.js';
 
 export const WEBHOOK_STORE = `${CONFIG.app}-webhook`;
 
@@ -150,8 +151,17 @@ function wireSponsorSlot() {
   if (slot) slot.hidden = !(CONFIG.ads && CONFIG.ads.enabled);
 }
 
+/** Every [data-keyhelp] button opens the step-by-step key helper. */
+function wireKeyHelp(saveKey) {
+  if (!saveKey) return;
+  for (const b of document.querySelectorAll('[data-keyhelp]')) {
+    b.hidden = false;
+    b.addEventListener('click', (e) => { e.preventDefault(); openKeyHelp({ saveKey }); });
+  }
+}
+
 /** Start everything. hasKey() tells the onboarding card whether a key is saved. */
-export function setupExtras({ hasKey = () => true, openSettings = null } = {}) {
+export function setupExtras({ hasKey = () => true, openSettings = null, saveKey = null } = {}) {
   try {
     initTracking();
     wireStats();
@@ -159,7 +169,8 @@ export function setupExtras({ hasKey = () => true, openSettings = null } = {}) {
     wireLinks();
     wireInstall();
     wireSponsorSlot();
-    setupOnboarding({ hasKey, openSettings });
+    wireKeyHelp(saveKey);
+    setupOnboarding({ hasKey, openSettings, saveKey });
   } catch { /* extras must never break the app */ }
 }
 
