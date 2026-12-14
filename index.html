@@ -6,8 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src https://generativelanguage.googleapis.com https://us.i.posthog.com https:; frame-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Free basketball hot take checker. Get a verdict, a heat score and the best stats for and against, ready to post.">
-  <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FDFBF7" media="(prefers-color-scheme: light)">
   <title>Hot Take Check: Free Basketball Take Checker</title>
   <link rel="canonical" href="https://wheelereli94-blip.github.io/hot-take-check/">
   <meta property="og:type" content="website">
@@ -117,6 +117,7 @@
         <select id="season" name="season"></select>
 
         <button type="submit" id="check-btn" class="btn primary big">Check it</button>
+        <button type="button" id="sample-btn" class="btn sample-btn">See a sample check first</button>
         <p id="key-hint" class="muted small" hidden>First add your free Gemini key in <a href="#settings" id="open-settings">Settings</a>.</p>
       </form>
     </section>
@@ -201,10 +202,11 @@
           Your key is saved only in this browser and sent only to Google.
           On the free tier, Google may use what you send to improve its products.
         </p>
+        <p><button type="button" class="btn" data-keyhelp hidden>Show me how, step by step</button></p>
 
         <label for="model" class="label">Model</label>
         <input id="model" type="text" autocomplete="off" spellcheck="false">
-        <p class="muted small">Default: <code>gemini-2.5-flash</code> (search works on a free key). Some models only allow search on a paid key; if search is not allowed, the app checks without it and tells you.</p>
+        <p class="muted small">Default: <code>gemini-flash-latest</code> (always Google's current Flash model). Some models only allow search on a paid key; if search is not allowed, the app checks without it and tells you.</p>
 
         <label class="check"><input id="use-search" type="checkbox" checked> Use Google Search for current stats</label>
         <p class="muted small">Turn off to skip search. Stats may be out of date.</p>
@@ -242,7 +244,7 @@
       <h2 id="about-title">What this does</h2>
       <p>Hot Take Check rates a basketball hot take. Type the take, pick the time frame, and get a verdict, a heat score from 0 to 100, the best stats for and against, and the real answer, with sources when Google Search is on.</p>
       <p>Share the verdict as a picture or text. It uses your own free Gemini key. Your last checks stay on your device. No account needed.</p>
-      <p><a href="embed.html">Embed it on your site</a> · <a href="privacy.html">Privacy</a></p>
+      <p><a href="embed.html">Embed it on your site</a>, <a href="privacy.html">Privacy</a></p>
     </section>
   </main>
 

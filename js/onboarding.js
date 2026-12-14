@@ -3,6 +3,7 @@
 // Same file in every tool.
 
 import { CONFIG } from './config.js';
+import { openKeyHelp } from './keyhelp.js';
 
 export const ONBOARD_STORE = `${CONFIG.app}-onboarded`;
 export const KEY_URL = 'https://aistudio.google.com/apikey';
@@ -17,7 +18,7 @@ export function shouldOnboard({ alreadySeen, hasKey, steps }) {
   return !alreadySeen && !hasKey && Array.isArray(steps) && steps.length > 0;
 }
 
-export function setupOnboarding({ hasKey = () => true, openSettings = null } = {}) {
+export function setupOnboarding({ hasKey = () => true, openSettings = null, saveKey = null } = {}) {
   const cfg = CONFIG.onboarding || {};
   let keyNow = true;
   try { keyNow = Boolean(hasKey()); } catch { keyNow = true; }
@@ -51,12 +52,12 @@ export function setupOnboarding({ hasKey = () => true, openSettings = null } = {
   done.className = `${cfg.buttonClass || 'onboard-btn'} primary`;
   done.textContent = 'Got it';
   row.append(done);
-  if (openSettings) {
+  if (openSettings || saveKey) {
     const add = document.createElement('button');
     add.type = 'button';
     add.className = cfg.buttonClass || 'onboard-btn';
     add.textContent = 'Add my key';
-    add.addEventListener('click', () => { markSeen(); d.close(); openSettings(); });
+    add.addEventListener('click', () => { markSeen(); d.close(); if (saveKey) openKeyHelp({ saveKey }); else openSettings(); });
     row.append(add);
   }
   d.append(h, ol, p, row);

@@ -334,7 +334,7 @@ export function sourceSummary(sources, { searched = true } = {}) {
   if (!list.length) return 'No web sources returned: double-check the numbers';
   const top = sourceDomain(list[0]);
   const count = `${list.length} web source${list.length === 1 ? '' : 's'}`;
-  return top ? `Based on ${count} · top: ${top}` : `Based on ${count}`;
+  return top ? `Based on ${count}, top: ${top}` : `Based on ${count}`;
 }
 
 /** Short text for the share sheet: verdict, heat, the take and a link that lets friends check it themselves. */

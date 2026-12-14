@@ -1,9 +1,10 @@
 // UI wiring for Hot Take Check.
 import {
   seasonOptions, cleanTake, buildCopyText, addToHistory, clampHeat, MAX_TAKE_LENGTH,
-  readIncomingClaim, hasIncomingParams, buildClaimLink, buildShareText, slimHistory, timeAgo,
+  readIncomingClaim, hasIncomingParams, buildClaimLink, buildShareText, slimHistory, timeAgo, normalizeResult,
 } from './logic.js';
-import { checkTake, DEFAULT_MODEL } from './gemini.js';
+import { checkTake, DEFAULT_MODEL, RETIRED_MODELS } from './gemini.js';
+import { SAMPLE_TAKE, SAMPLE_SEASON, SAMPLE_RESULT } from './sample.js';
 import { drawCard, canvasToBlob, VERDICT_COLORS } from './card.js';
 import { reportMailto } from './report-link.js';
 import { CONFIG } from './config.js';
@@ -68,7 +69,7 @@ function saveHistory(list) {
 
 const settings = () => ({
   apiKey: load(STORE.key, ''),
-  model: load(STORE.model, '') || DEFAULT_MODEL,
+  model: (RETIRED_MODELS.includes(load(STORE.model, '')) ? '' : load(STORE.model, '')) || DEFAULT_MODEL,
   useSearch: load(STORE.search, 'true') !== 'false',
 });
 
@@ -106,6 +107,7 @@ els.take.addEventListener('input', updateCount);
 setupExtras({
   hasKey: () => Boolean(settings().apiKey),
   openSettings: () => { els.settingsDetails.open = true; els.apiKey.focus(); },
+  saveKey: (key) => { els.apiKey.value = key; els.saveSettings.click(); },
 });
 setupEmbed({ app: CONFIG.app, onLoaded: () => track('embed_loaded') });
 
@@ -284,7 +286,7 @@ function renderHistory() {
     const v = document.createElement('span');
     v.className = 'h-verdict';
     const when = timeAgo(item.at);
-    v.textContent = `${item.result?.verdict ?? ''} · Heat ${clampHeat(item.result?.heat)}${when ? ` · ${when}` : ''}`;
+    v.textContent = `${item.result?.verdict ?? ''}, Heat ${clampHeat(item.result?.heat)}${when ? `, ${when}` : ''}`;
     v.style.color = VERDICT_COLORS[item.result?.verdict] || '';
     const t = document.createElement('span');
     t.className = 'h-take';
@@ -307,6 +309,15 @@ els.clearHistory.addEventListener('click', () => {
   if (!window.confirm('Clear all saved checks on this device?')) return;
   remove(STORE.history);
   renderHistory();
+});
+
+// ---- sample (no key needed) ----
+$('sample-btn').addEventListener('click', () => {
+  els.take.value = SAMPLE_TAKE;
+  renderResult({ take: SAMPLE_TAKE, result: normalizeResult(SAMPLE_RESULT), seasonLabel: SAMPLE_SEASON, searched: true, sources: [], sample: true });
+  setStatus(settings().apiKey ? 'This is a saved sample result. Tap Check it to check your own take.' : 'This is a saved sample result. Add your free key in Settings to check your own take.', 'info');
+  track('feature_used', { feature: 'sample' });
+  els.result.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
 // ---- check ----
@@ -367,9 +378,9 @@ function afterCheck(entry) {
     verdict: r.verdict,
     heat,
     ruling: r.ruling,
-    real_answer: r.real_answer,
-    stats_for: r.stats_for,
-    stats_against: r.stats_against,
+    real_answer: r.realAnswer,
+    stats_for: r.statsFor,
+    stats_against: r.statsAgainst,
     searched: Boolean(entry.searched),
   });
   postEmbedResult({ kind: 'check', verdict: verdictToken(r.verdict), heat });
