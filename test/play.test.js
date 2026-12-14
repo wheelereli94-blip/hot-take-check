@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const REPO = 'hot-take-check';
-const ORIGIN = 'https://wheelereli94-blip.github.io';
+const ORIGIN = 'https://hot-take-check.eli-4c5.workers.dev';
 
 function pngSize(p) {
   const b = readFileSync(join(ROOT, p));
@@ -32,13 +32,13 @@ test('Bubblewrap config points at the live site', () => {
   const t = JSON.parse(read('android/twa-manifest.json'));
   const m = JSON.parse(read('manifest.webmanifest'));
   assert.equal(t.packageId, `app.by5.${REPO.replace(/-/g, '')}`);
-  assert.equal(t.host, 'wheelereli94-blip.github.io');
-  assert.equal(t.startUrl, `/${REPO}/`);
-  assert.equal(t.fullScopeUrl, `${ORIGIN}/${REPO}/`);
-  assert.equal(t.webManifestUrl, `${ORIGIN}/${REPO}/manifest.webmanifest`);
+  assert.equal(t.host, 'hot-take-check.eli-4c5.workers.dev');
+  assert.equal(t.startUrl, `/`);
+  assert.equal(t.fullScopeUrl, `${ORIGIN}/`);
+  assert.equal(t.webManifestUrl, `${ORIGIN}/manifest.webmanifest`);
   for (const k of ['iconUrl', 'maskableIconUrl']) {
-    assert.ok(t[k].startsWith(`${ORIGIN}/${REPO}/icons/`), k);
-    assert.ok(existsSync(join(ROOT, t[k].slice(`${ORIGIN}/${REPO}/`.length))), `${k} file exists`);
+    assert.ok(t[k].startsWith(`${ORIGIN}/icons/`), k);
+    assert.ok(existsSync(join(ROOT, t[k].slice(`${ORIGIN}/`.length))), `${k} file exists`);
   }
   assert.equal(t.name, m.name);
   assert.ok(t.launcherName.length <= 12);

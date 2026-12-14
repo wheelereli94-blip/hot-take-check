@@ -1,0 +1,14 @@
+.git
+.github
+.gitignore
+.nojekyll
+.assetsignore
+wrangler.jsonc
+node_modules
+test
+tools
+android
+play
+package.json
+README.md
+CREDITS.md

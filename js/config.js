@@ -13,7 +13,7 @@ export const CONFIG = {
   freeTriesUrl: '',
   appName: "Hot Take Check",
   version: '1.1.0',
-  url: 'https://wheelereli94-blip.github.io/hot-take-check/',
+  url: 'https://hot-take-check.eli-4c5.workers.dev/',
   analytics: {
     host: 'https://us.i.posthog.com',
     key: 'phc_vw5Kr6upsKuYpKASdLhazjaT5trsWjWCBMFCuCWiPPxC',
