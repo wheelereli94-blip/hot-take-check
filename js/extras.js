@@ -158,6 +158,10 @@ function wireKeyHelp(saveKey) {
     b.hidden = false;
     b.addEventListener('click', (e) => { e.preventDefault(); openKeyHelp({ saveKey }); });
   }
+  // Free tries used up: offer the key helper right away.
+  window.addEventListener('by5:free-tries-used', (e) => {
+    if (!document.querySelector('dialog.keyhelp')) openKeyHelp({ saveKey, reason: e.detail && e.detail.message });
+  });
 }
 
 /** Start everything. hasKey() tells the onboarding card whether a key is saved. */

@@ -12,6 +12,7 @@ import { track, trackResult, trackShare } from './track.js';
 import { errorCategory } from './errors.js';
 import { referralUrl } from './referral.js';
 import { setupEmbed, postEmbedResult } from './embed.js';
+import { keyOrFreeTries } from './freetries.js';
 import { setupExtras, sendToWebhook, trackKeySaved } from './extras.js';
 
 const STORE = {
@@ -326,7 +327,8 @@ els.form.addEventListener('submit', async (e) => {
   const take = cleanTake(els.take.value);
   if (!take) { setStatus('Type a take first.', 'error'); els.take.focus(); return; }
   const s = settings();
-  if (!s.apiKey) {
+  const apiKey = keyOrFreeTries(s.apiKey);
+  if (!apiKey) {
     setStatus('Add your free Gemini key in Settings first.', 'error');
     els.settingsDetails.open = true;
     els.apiKey.focus();
@@ -336,7 +338,7 @@ els.form.addEventListener('submit', async (e) => {
   els.checkBtn.disabled = true;
   setStatus(s.useSearch ? 'Checking the numbers (searching for current stats)…' : 'Checking the numbers…', 'loading');
   try {
-    const out = await checkTake({ apiKey: s.apiKey, model: s.model, take, seasonText: season.prompt, useSearch: s.useSearch });
+    const out = await checkTake({ apiKey, model: s.model, take, seasonText: season.prompt, useSearch: s.useSearch });
     const entry = {
       take,
       result: out.result,

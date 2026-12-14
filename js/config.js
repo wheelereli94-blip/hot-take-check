@@ -9,6 +9,8 @@
 
 export const CONFIG = {
   app: 'hot-take-check',
+  // BY5 free tries server (by5-tools-api/free-tries). '' = off: people need their own key.
+  freeTriesUrl: '',
   appName: "Hot Take Check",
   version: '1.1.0',
   url: 'https://wheelereli94-blip.github.io/hot-take-check/',

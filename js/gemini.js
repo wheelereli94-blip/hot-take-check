@@ -1,4 +1,5 @@
 // Calls the Google Gemini REST API from the browser with the visitor's own key.
+import { aiFetch } from './freetries.js';
 import { buildPrompt, getResponseText, extractGrounding, blockedReason, classifyApiError, parseModelText } from './logic.js';
 
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
@@ -35,7 +36,7 @@ async function callOnce({ apiKey, model, take, seasonText, useSearch }) {
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   let res;
   try {
-    res = await fetch(`${API_BASE}${encodeURIComponent(model)}:generateContent`, {
+    res = await aiFetch(`${API_BASE}${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify(body),
