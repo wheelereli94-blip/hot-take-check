@@ -1,7 +1,7 @@
 // Service worker for Hot Take Check: lets the app install and open offline.
 // Paths are relative so it works under /hot-take-check/ on GitHub Pages.
 // Bump VERSION when the app shell changes so old caches are dropped.
-const VERSION = 'htc-v7';
+const VERSION = 'htc-v8';
 const SHELL = [
   './',
   'index.html',
@@ -20,6 +20,7 @@ const SHELL = [
   'js/extras.js',
   'js/onboarding.js',
   'js/keyhelp.js',
+  'js/freetries.js',
   'js/sample.js',
   'embed.html',
   'llms.txt',

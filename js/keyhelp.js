@@ -50,7 +50,7 @@ export async function checkGeminiKey(raw, fetchImpl = globalThis.fetch) {
 }
 
 /** Opens the helper. saveKey(key) stores it the way this tool already does. */
-export function openKeyHelp({ saveKey, onDone = null } = {}) {
+export function openKeyHelp({ saveKey, onDone = null, reason = '' } = {}) {
   if (typeof saveKey !== 'function' || typeof HTMLDialogElement === 'undefined') {
     window.open(KEY_PAGE, '_blank', 'noopener');
     return false;
@@ -62,7 +62,7 @@ export function openKeyHelp({ saveKey, onDone = null } = {}) {
   h.id = 'keyhelp-title';
   h.textContent = 'Get your free Gemini key';
   const intro = document.createElement('p');
-  intro.textContent = `${CONFIG.appName} uses Google's Gemini AI. A key is free and takes about a minute.`;
+  intro.textContent = reason || `${CONFIG.appName} uses Google's Gemini AI. A key is free and takes about a minute.`;
   const ol = document.createElement('ol');
   for (const s of KEY_STEPS) { const li = document.createElement('li'); li.textContent = s; ol.append(li); }
   const open = document.createElement('a');

@@ -29,6 +29,7 @@
         <li>The app sends anonymous usage stats (a random ID made on your device and which features get used, never your takes, the verdict, stats, sources or any other AI result) to PostHog, which processes them for BY5. You can turn them off in Settings. See <a href="#usage-statistics">Usage statistics</a>.</li>
         <li>Your history and settings are saved only in your browser on your device.</li>
         <li>Only when you tap <strong>Check it</strong>, your take is sent from your device straight to Google's Gemini API, using your own key. Google may run Google Searches about it to find current stats.</li>
+        <li><strong>Free tries:</strong> if you have not added your own key, the same request goes through BY5's free-tries server, which passes it to Google on BY5's key and sends the answer back. That server keeps only a daily count per hashed IP address (to limit free tries), never your photos, text or IP address.</li>
       </ul>
     </section>
 
