@@ -24,7 +24,7 @@ test('config has one place for the PostHog host and public key, and ads start of
   assert.equal(CONFIG.analytics.host, 'https://us.i.posthog.com');
   assert.match(CONFIG.analytics.key, /^phc_[A-Za-z0-9]{20,}$/);
   assert.equal(CONFIG.ads.enabled, false);
-  assert.match(CONFIG.url, new RegExp(`^https://wheelereli94-blip\\.github\\.io/${CONFIG.app}/$`));
+  assert.match(CONFIG.url, new RegExp(`^https://${CONFIG.app}\\.eli-4c5\\.workers\\.dev/$`));
   assert.match(CONFIG.version, /^\d+\.\d+\.\d+$/);
 });
 

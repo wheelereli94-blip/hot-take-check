@@ -26,7 +26,7 @@ Basketball fans who want to settle an argument or post a take with stats.
 
 ## Links
 
-- [Hot Take Check](https://wheelereli94-blip.github.io/hot-take-check/): open the app in any browser.
-- [Embed it on your site](https://wheelereli94-blip.github.io/hot-take-check/embed.html): one iframe with `?embed=1`, plus postMessage events for height and results.
-- [Privacy policy](https://wheelereli94-blip.github.io/hot-take-check/privacy.html): what is stored, what is sent, and how to turn stats off.
+- [Hot Take Check](https://hot-take-check.eli-4c5.workers.dev/): open the app in any browser.
+- [Embed it on your site](https://hot-take-check.eli-4c5.workers.dev/embed.html): one iframe with `?embed=1`, plus postMessage events for height and results.
+- [Privacy policy](https://hot-take-check.eli-4c5.workers.dev/privacy.html): what is stored, what is sent, and how to turn stats off.
 - Contact: info@by5.app (the app's operator, BY5).
