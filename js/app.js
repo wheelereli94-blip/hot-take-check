@@ -367,9 +367,9 @@ function afterCheck(entry) {
     verdict: r.verdict,
     heat,
     ruling: r.ruling,
-    real_answer: r.real_answer,
-    stats_for: r.stats_for,
-    stats_against: r.stats_against,
+    real_answer: r.realAnswer,
+    stats_for: r.statsFor,
+    stats_against: r.statsAgainst,
     searched: Boolean(entry.searched),
   });
   postEmbedResult({ kind: 'check', verdict: verdictToken(r.verdict), heat });
