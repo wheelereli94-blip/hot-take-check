@@ -3,7 +3,7 @@ import {
   seasonOptions, cleanTake, buildCopyText, addToHistory, clampHeat, MAX_TAKE_LENGTH,
   readIncomingClaim, hasIncomingParams, buildClaimLink, buildShareText, slimHistory, timeAgo,
 } from './logic.js';
-import { checkTake, DEFAULT_MODEL } from './gemini.js';
+import { checkTake, DEFAULT_MODEL, RETIRED_MODELS } from './gemini.js';
 import { drawCard, canvasToBlob, VERDICT_COLORS } from './card.js';
 import { reportMailto } from './report-link.js';
 import { CONFIG } from './config.js';
@@ -68,7 +68,7 @@ function saveHistory(list) {
 
 const settings = () => ({
   apiKey: load(STORE.key, ''),
-  model: load(STORE.model, '') || DEFAULT_MODEL,
+  model: (RETIRED_MODELS.includes(load(STORE.model, '')) ? '' : load(STORE.model, '')) || DEFAULT_MODEL,
   useSearch: load(STORE.search, 'true') !== 'false',
 });
 
