@@ -2,7 +2,12 @@
 import { buildPrompt, getResponseText, extractGrounding, blockedReason, classifyApiError, parseModelText } from './logic.js';
 
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
-export const DEFAULT_MODEL = 'gemini-2.5-flash'; // free tier includes Google Search grounding (500 a day); Gemini 3 free tier does not
+// Google retired gemini-2.5-flash for new keys (Dec 2026: 404 "no longer available to new users").
+// The "latest" alias follows Google's current Flash model, so the default can't go stale again.
+// If search isn't allowed on a free key, checkTake retries without it and the UI says so.
+export const DEFAULT_MODEL = 'gemini-flash-latest';
+/** Saved model names Google no longer serves; treated as "use the default". */
+export const RETIRED_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
 const TIMEOUT_MS = 90000;
 
 export class CheckError extends Error {
@@ -37,8 +42,8 @@ async function callOnce({ apiKey, model, take, seasonText, useSearch }) {
       signal: controller.signal,
     });
   } catch (err) {
-    if (err?.name === 'AbortError') throw new CheckError('other', 'This took too long. Try again.');
-    throw new CheckError('other', 'Could not reach Google. Check your internet connection and try again.');
+    if (err?.name === 'AbortError') throw new CheckError('timeout', 'This took too long. Try again.');
+    throw new CheckError('network', 'Could not reach Google. Check your internet connection and try again.');
   } finally {
     clearTimeout(timer);
   }

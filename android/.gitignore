@@ -1,0 +1,12 @@
+# Signing keys: never commit these.
+*.keystore
+*.jks
+# Build outputs from `bubblewrap build`
+*.apk
+*.aab
+*.idsig
+build/
+app/build/
+.gradle/
+local.properties
+manifest-checksum.txt

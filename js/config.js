@@ -1,0 +1,29 @@
+// Settings for this tool's extras, all in one place. Same shape in every free BY5 tool.
+// - analytics: anonymous usage stats sent to PostHog (see js/track.js). The key below is PostHog's
+//   public client-side project key, which is meant to sit in front-end code. Set key to '' to turn
+//   stats off everywhere, or change host/key to send them to another PostHog project.
+// - ads: an empty, hidden sponsor slot below results. Set enabled: true only once an ad or sponsor
+//   card is ready to drop into <aside id="sponsor-slot"> (and update privacy.html and the Play
+//   Data safety form first). No ad network code is loaded today.
+// - onboarding: the three steps on the first-run "How it works" card.
+
+export const CONFIG = {
+  app: 'hot-take-check',
+  appName: "Hot Take Check",
+  version: '1.1.0',
+  url: 'https://wheelereli94-blip.github.io/hot-take-check/',
+  analytics: {
+    host: 'https://us.i.posthog.com',
+    key: 'phc_vw5Kr6upsKuYpKASdLhazjaT5trsWjWCBMFCuCWiPPxC',
+  },
+  ads: { enabled: false },
+  onboarding: {
+    steps: [
+      "Add your own free Gemini key in Settings (it stays in this browser).",
+      "Type a basketball hot take and pick the time frame.",
+      "Get a verdict, a heat score and stats for and against, then share the card.",
+    ],
+    keyNote: "Checks need one. It is free with a Google account.",
+    buttonClass: 'btn',
+  },
+};

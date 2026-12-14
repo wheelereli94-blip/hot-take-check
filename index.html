@@ -3,19 +3,99 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src https://generativelanguage.googleapis.com; frame-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src https://generativelanguage.googleapis.com https://us.i.posthog.com https:; frame-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Type a basketball hot take. Get a verdict, a heat score and the best stats for and against, ready to post.">
-  <meta name="theme-color" content="#0b0d12">
-  <title>Hot Take Check: NBA hot takes, checked</title>
+  <meta name="description" content="Free basketball hot take checker. Get a verdict, a heat score and the best stats for and against, ready to post.">
+  <meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FDFBF7" media="(prefers-color-scheme: light)">
+  <title>Hot Take Check: Free Basketball Take Checker</title>
+  <link rel="canonical" href="https://wheelereli94-blip.github.io/hot-take-check/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Hot Take Check">
+  <meta property="og:title" content="Hot Take Check: basketball hot takes, checked">
+  <meta property="og:description" content="Type a basketball hot take. Get a verdict, a heat score and the best stats for and against, ready to post. Free, runs in your browser.">
+  <meta property="og:url" content="https://wheelereli94-blip.github.io/hot-take-check/">
+  <meta property="og:image" content="https://wheelereli94-blip.github.io/hot-take-check/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hot Take Check: paste a hot take, get the verdict, the heat score and the real numbers.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hot Take Check: basketball hot takes, checked">
+  <meta name="twitter:description" content="Type a basketball hot take. Get a verdict, a heat score and the best stats for and against, ready to post.">
+  <meta name="twitter:image" content="https://wheelereli94-blip.github.io/hot-take-check/og-image.png">
+  <meta name="twitter:image:alt" content="Hot Take Check: paste a hot take, get the verdict, the heat score and the real numbers.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Hot Take">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Hot Take Check",
+    "description": "Free web and Android app that checks a basketball hot take and returns a verdict, a 0 to 100 heat score, the best stats for and against with sources, and a shareable card. Uses your own Google Gemini key, with optional Google Search for current stats.",
+    "url": "https://wheelereli94-blip.github.io/hot-take-check/",
+    "applicationCategory": "SportsApplication",
+    "operatingSystem": "Web, Android",
+    "image": "https://wheelereli94-blip.github.io/hot-take-check/og-image.png",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "BY5",
+      "url": "https://by5.app/"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is Hot Take Check free?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. It is free with no account. It uses your own free Google Gemini key, which you can get at aistudio.google.com."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Where is my data stored?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Your takes and checks are saved only on your device. A take goes to Google's Gemini API with your own key when you tap Check it. Anonymous usage stats, with no takes or results, help BY5 improve the app, and you can turn them off in Settings."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need an account?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. There is no sign-up and no login. Add your free key and check a take."
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="preload" href="styles.css" as="style">
   <link rel="stylesheet" href="styles.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
+  <script src="js/embed-early.js"></script>
 </head>
 <body>
   <a class="skip" href="#take">Skip to the take box</a>
-  <header class="top">
+  <header class="top" data-chrome>
     <h1>Hot Take <span>Check</span></h1>
-    <p class="tag">Type an NBA hot take. Get the verdict and the real numbers.</p>
+    <p class="tag">Type a basketball hot take. Get the verdict and the real numbers.</p>
   </header>
 
   <main>
@@ -37,6 +117,7 @@
         <select id="season" name="season"></select>
 
         <button type="submit" id="check-btn" class="btn primary big">Check it</button>
+        <button type="button" id="sample-btn" class="btn sample-btn">See a sample check first</button>
         <p id="key-hint" class="muted small" hidden>First add your free Gemini key in <a href="#settings" id="open-settings">Settings</a>.</p>
       </form>
     </section>
@@ -79,11 +160,15 @@
         </div>
         <canvas id="card" width="1080" height="1350" aria-label="Verdict card preview" role="img"></canvas>
         <div class="btns">
-          <button type="button" id="share-btn" class="btn primary" hidden>Share</button>
+          <button type="button" id="share-btn" class="btn primary">Share</button>
           <button type="button" id="download-btn" class="btn">Download PNG</button>
           <button type="button" id="copy-btn" class="btn">Copy as text</button>
         </div>
       </div>
+      <p class="report-row small"><a id="report-result" class="report-link" href="mailto:info@by5.app">Report this result</a></p>
+      <!-- Sponsor slot: empty and hidden. To use it later, put a sponsor card or ad unit inside and set
+           ads.enabled to true in js/config.js (update privacy.html and Play Data safety first). -->
+      <aside id="sponsor-slot" class="sponsor-slot" data-slot="below-results" aria-label="Sponsored" hidden></aside>
 
       <div id="sources-wrap" class="sources" hidden>
         <h3>Sources Google found</h3>
@@ -98,10 +183,10 @@
     <section class="panel" aria-labelledby="history-heading">
       <div class="row-between">
         <h2 id="history-heading">Your last checks</h2>
-        <button type="button" id="clear-history" class="btn tiny">Clear</button>
+        <button type="button" id="clear-history" class="btn tiny">Clear all</button>
       </div>
       <ul id="history" class="history"></ul>
-      <p id="history-empty" class="muted small">No checks yet. They stay on this device only.</p>
+      <p id="history-empty" class="muted small">No checks yet. Your last 30 stay on this device only.</p>
     </section>
 
     <section class="panel" id="settings" aria-labelledby="settings-heading">
@@ -117,10 +202,11 @@
           Your key is saved only in this browser and sent only to Google.
           On the free tier, Google may use what you send to improve its products.
         </p>
+        <p><button type="button" class="btn" data-keyhelp hidden>Show me how, step by step</button></p>
 
         <label for="model" class="label">Model</label>
         <input id="model" type="text" autocomplete="off" spellcheck="false">
-        <p class="muted small">Default: <code>gemini-2.5-flash</code> (search works on a free key). Some models only allow search on a paid key; if search is not allowed, the app checks without it and tells you.</p>
+        <p class="muted small">Default: <code>gemini-flash-latest</code> (always Google's current Flash model). Some models only allow search on a paid key; if search is not allowed, the app checks without it and tells you.</p>
 
         <label class="check"><input id="use-search" type="checkbox" checked> Use Google Search for current stats</label>
         <p class="muted small">Turn off to skip search. Stats may be out of date.</p>
@@ -130,16 +216,45 @@
           <button type="button" id="forget-key" class="btn">Remove key</button>
         </div>
         <p id="settings-msg" class="muted small" role="status" aria-live="polite"></p>
+      <div class="extras" id="extras">
+        <h3>Usage stats</h3>
+        <label class="extras-check"><input type="checkbox" id="stats-toggle" checked> Share anonymous usage stats</label>
+        <p class="muted small">Helps BY5 see which features get used and fix errors. It sends a random ID made on this device and things like "a result was made", never your files, photos, words, results or key. <a href="privacy.html#usage-statistics">What is sent</a></p>
+        <p class="muted small" id="stats-gpc" hidden>Your browser sends Global Privacy Control, so usage stats are off.</p>
+        <p class="muted small" id="stats-id-row" hidden>Your random stats ID: <code id="stats-id"></code>. Email it to info@by5.app to have its events deleted.</p>
+        <div class="extras-row">
+          <button type="button" id="stats-forget" class="btn">Reset my stats ID</button>
+        </div>
+        <p class="muted small" id="stats-id-msg" role="status" aria-live="polite"></p>
+        <h3>Send results to my webhook</h3>
+        <label for="webhook-url">Webhook address (optional, https only)</label>
+        <input id="webhook-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="https://hooks.example.com/...">
+        <p class="muted small">After each result, the app sends it as JSON to this address, so you can connect it to a spreadsheet, a CRM or an automation tool. The data goes to the address you enter, not to BY5. Your key, files and photos are never sent.</p>
+        <div class="extras-row">
+          <button type="button" id="webhook-save" class="btn primary">Save</button>
+          <button type="button" id="webhook-test" class="btn">Send test</button>
+          <button type="button" id="webhook-remove" class="btn">Remove</button>
+        </div>
+        <p class="muted small" id="webhook-msg" role="status" aria-live="polite"></p>
+      </div>
       </details>
+    </section>
+
+    <section class="about-tool panel" id="about" data-chrome aria-labelledby="about-title">
+      <h2 id="about-title">What this does</h2>
+      <p>Hot Take Check rates a basketball hot take. Type the take, pick the time frame, and get a verdict, a heat score from 0 to 100, the best stats for and against, and the real answer, with sources when Google Search is on.</p>
+      <p>Share the verdict as a picture or text. It uses your own free Gemini key. Your last checks stay on your device. No account needed.</p>
+      <p><a href="embed.html">Embed it on your site</a>, <a href="privacy.html">Privacy</a></p>
     </section>
   </main>
 
-  <footer class="foot">
-    <p>Not affiliated with the NBA. Verdicts are AI opinions and can be wrong: check the sources.</p>
-    <p class="muted small">Runs in your browser with your own Gemini key. No accounts, no tracking.</p>
-    <!-- CREDIT LINE PLACEHOLDER: add a "made by" credit line here later. -->
+  <footer class="foot" data-chrome>
+    <p>Not affiliated with any league or team. Verdicts are AI opinions and can be wrong: check the sources.</p>
+    <p class="muted small">Runs in your browser with your own Gemini key. No accounts. Anonymous usage stats are on by default (never your takes or key); turn them off in Settings.</p>
+    <p class="small made"><a href="privacy.html">Privacy</a></p>
   </footer>
 
+  <noscript><p class="panel">Hot Take Check needs JavaScript to check your take with Google's Gemini AI. Turn on JavaScript, or open this page in a current browser.</p></noscript>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

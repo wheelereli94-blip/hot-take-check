@@ -1,7 +1,18 @@
 // UI wiring for Hot Take Check.
-import { seasonOptions, cleanTake, buildCopyText, addToHistory, clampHeat, MAX_TAKE_LENGTH } from './logic.js';
-import { checkTake, DEFAULT_MODEL } from './gemini.js';
+import {
+  seasonOptions, cleanTake, buildCopyText, addToHistory, clampHeat, MAX_TAKE_LENGTH,
+  readIncomingClaim, hasIncomingParams, buildClaimLink, buildShareText, slimHistory, timeAgo, normalizeResult,
+} from './logic.js';
+import { checkTake, DEFAULT_MODEL, RETIRED_MODELS } from './gemini.js';
+import { SAMPLE_TAKE, SAMPLE_SEASON, SAMPLE_RESULT } from './sample.js';
 import { drawCard, canvasToBlob, VERDICT_COLORS } from './card.js';
+import { reportMailto } from './report-link.js';
+import { CONFIG } from './config.js';
+import { track, trackResult, trackShare } from './track.js';
+import { errorCategory } from './errors.js';
+import { referralUrl } from './referral.js';
+import { setupEmbed, postEmbedResult } from './embed.js';
+import { setupExtras, sendToWebhook, trackKeySaved } from './extras.js';
 
 const STORE = {
   key: 'htc.apiKey',
@@ -12,7 +23,7 @@ const STORE = {
 
 const EXAMPLES = [
   'He is the greatest shooter of all time and it is not close',
-  'Big men do not matter in the modern NBA',
+  'Big men do not matter in modern basketball',
   'Defense wins championships',
   'The midrange jumper is a bad shot',
   'This year\'s MVP race is already over',
@@ -25,12 +36,14 @@ const els = {
   result: $('result'), staleNote: $('stale-note'), verdict: $('verdict'), heatNum: $('heat-num'),
   heatMeter: $('heat-meter'), heatBar: $('heat-bar'), ruling: $('ruling'), unsureNote: $('unsure-note'),
   statsFor: $('stats-for'), statsAgainst: $('stats-against'), realAnswer: $('real-answer'),
+  reportResult: $('report-result'),
   canvas: $('card'), shareBtn: $('share-btn'), downloadBtn: $('download-btn'), copyBtn: $('copy-btn'),
   sourcesWrap: $('sources-wrap'), sources: $('sources'), suggestionsWrap: $('suggestions-wrap'), suggestions: $('suggestions'),
   history: $('history'), historyEmpty: $('history-empty'), clearHistory: $('clear-history'),
   settingsDetails: $('settings-details'), apiKey: $('api-key'), toggleKey: $('toggle-key'), model: $('model'),
   useSearch: $('use-search'), saveSettings: $('save-settings'), forgetKey: $('forget-key'), settingsMsg: $('settings-msg'),
 };
+
 
 // ---- storage helpers (localStorage can throw in private modes) ----
 function load(key, fallback) {
@@ -45,10 +58,18 @@ function remove(key) {
 function loadHistory() {
   try { const v = JSON.parse(load(STORE.history, '[]')); return Array.isArray(v) ? v : []; } catch { return []; }
 }
+/** Saves history; if storage is full, drops bulky fields, then older checks, until it fits. */
+function saveHistory(list) {
+  if (save(STORE.history, JSON.stringify(list))) return;
+  const slim = slimHistory(list);
+  for (let n = slim.length; n > 0; n = Math.floor(n / 2)) {
+    if (save(STORE.history, JSON.stringify(slim.slice(0, n)))) return;
+  }
+}
 
 const settings = () => ({
   apiKey: load(STORE.key, ''),
-  model: load(STORE.model, '') || DEFAULT_MODEL,
+  model: (RETIRED_MODELS.includes(load(STORE.model, '')) ? '' : load(STORE.model, '')) || DEFAULT_MODEL,
   useSearch: load(STORE.search, 'true') !== 'false',
 });
 
@@ -81,6 +102,26 @@ function updateCount() {
 }
 els.take.addEventListener('input', updateCount);
 
+// Stats, webhook settings, intro card and embed mode. Runs before the address bar is tidied
+// below, so first-touch utm tags and ?embed=1 are read first.
+setupExtras({
+  hasKey: () => Boolean(settings().apiKey),
+  openSettings: () => { els.settingsDetails.open = true; els.apiKey.focus(); },
+  saveKey: (key) => { els.apiKey.value = key; els.saveSettings.click(); },
+});
+setupEmbed({ app: CONFIG.app, onLoaded: () => track('embed_loaded') });
+
+// A claim can arrive in the address: ?claim= (a shared link back to the app) or
+// ?title=&text=&url= (Android "Share to" Hot Take Check). Fill the box, then tidy the address bar.
+const incoming = readIncomingClaim(location.search);
+if (incoming) {
+  els.take.value = incoming;
+  updateCount();
+}
+if (hasIncomingParams(location.search)) {
+  try { window.history.replaceState(null, '', location.pathname + location.hash); } catch { /* ignore */ }
+}
+
 function refreshSettingsUI() {
   const s = settings();
   els.apiKey.value = s.apiKey;
@@ -111,6 +152,7 @@ els.saveSettings.addEventListener('click', () => {
     && save(STORE.model, model)
     && save(STORE.search, String(els.useSearch.checked));
   els.settingsMsg.textContent = ok ? 'Saved on this device.' : 'Could not save (your browser may block storage).';
+  if (ok && key) trackKeySaved();
   refreshSettingsUI();
 });
 
@@ -173,9 +215,25 @@ function selectedSize() {
   return document.querySelector('input[name="card-size"]:checked')?.value || 'tall';
 }
 
+// The PNG is made as soon as the card is drawn, so Share can run straight from the tap
+// (iPhone Safari refuses to open the share sheet after a long wait inside the click).
+let cardFile = null;
+let cardToken = 0;
+function prepareCardFile() {
+  const token = ++cardToken;
+  cardFile = null;
+  canvasToBlob(els.canvas)
+    .then((blob) => { if (token === cardToken) cardFile = new File([blob], fileName(), { type: 'image/png' }); })
+    .catch(() => { /* Share falls back to text, Download makes the image itself */ });
+}
+
 function redrawCard() {
   if (!current) return;
-  drawCard(els.canvas, { take: current.take, result: current.result, seasonLabel: current.seasonLabel, size: selectedSize() });
+  drawCard(els.canvas, {
+    take: current.take, result: current.result, seasonLabel: current.seasonLabel, size: selectedSize(),
+    sources: current.sources || [], searched: current.searched !== false,
+  });
+  prepareCardFile();
 }
 
 function renderResult(entry) {
@@ -206,7 +264,14 @@ function renderResult(entry) {
 
   renderSources(entry.sources || [], entry.suggestionsHtml || '');
   redrawCard();
-  els.shareBtn.hidden = !(navigator.canShare && navigator.share);
+  // Play AI content policy: "Report this result" opens an email draft with this take and the
+  // AI's verdict (capped, editable before sending). Never the API key.
+  els.reportResult.href = reportMailto('Hot Take Check', [
+    `Take: ${entry.take}`,
+    `Verdict: ${result.verdict} (heat ${heat}/100)`,
+    result.ruling ? `Ruling: ${result.ruling}` : '',
+    result.realAnswer ? `Real answer: ${result.realAnswer}` : '',
+  ].filter(Boolean).join('\n'));
 }
 
 // ---- history ----
@@ -220,7 +285,8 @@ function renderHistory() {
     b.type = 'button';
     const v = document.createElement('span');
     v.className = 'h-verdict';
-    v.textContent = `${item.result?.verdict ?? ''} · Heat ${clampHeat(item.result?.heat)}`;
+    const when = timeAgo(item.at);
+    v.textContent = `${item.result?.verdict ?? ''}, Heat ${clampHeat(item.result?.heat)}${when ? `, ${when}` : ''}`;
     v.style.color = VERDICT_COLORS[item.result?.verdict] || '';
     const t = document.createElement('span');
     t.className = 'h-take';
@@ -239,8 +305,19 @@ function renderHistory() {
 renderHistory();
 
 els.clearHistory.addEventListener('click', () => {
+  if (!loadHistory().length) return;
+  if (!window.confirm('Clear all saved checks on this device?')) return;
   remove(STORE.history);
   renderHistory();
+});
+
+// ---- sample (no key needed) ----
+$('sample-btn').addEventListener('click', () => {
+  els.take.value = SAMPLE_TAKE;
+  renderResult({ take: SAMPLE_TAKE, result: normalizeResult(SAMPLE_RESULT), seasonLabel: SAMPLE_SEASON, searched: true, sources: [], sample: true });
+  setStatus(settings().apiKey ? 'This is a saved sample result. Tap Check it to check your own take.' : 'This is a saved sample result. Add your free key in Settings to check your own take.', 'info');
+  track('feature_used', { feature: 'sample' });
+  els.result.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
 // ---- check ----
@@ -271,17 +348,43 @@ els.form.addEventListener('submit', async (e) => {
       at: Date.now(),
     };
     renderResult(entry);
-    save(STORE.history, JSON.stringify(addToHistory(loadHistory(), entry)));
+    saveHistory(addToHistory(loadHistory(), entry));
     renderHistory();
     setStatus(out.searchFellBack ? 'Done. Search was not available, so this was checked without it.' : '');
+    afterCheck(entry);
     els.result.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (err) {
+    track('result_failed', { kind: 'check', error: errorCategory(err) });
     setStatus(err?.message || 'Something went wrong. Try again.', 'error');
     if (err?.kind === 'key' || err?.kind === 'model') els.settingsDetails.open = true;
   } finally {
     els.checkBtn.disabled = false;
   }
 });
+
+// Stats get the verdict level and heat only, never the take. The webhook gets the take and the
+// verdict the person sees; embed hosts get the verdict and heat.
+function verdictToken(v) {
+  return String(v || '').toLowerCase().replace(/[^a-z]+/g, '_').replace(/^_|_$/g, '') || 'unknown';
+}
+function afterCheck(entry) {
+  const r = entry.result || {};
+  const heat = Math.max(0, Math.min(100, Math.round(Number(r.heat) || 0)));
+  trackResult({ kind: 'check', verdict: verdictToken(r.verdict), heat: Math.round(heat / 10) * 10, searched: Boolean(entry.searched) });
+  sendToWebhook({
+    type: 'check',
+    take: entry.take,
+    time_frame: entry.seasonLabel,
+    verdict: r.verdict,
+    heat,
+    ruling: r.ruling,
+    real_answer: r.realAnswer,
+    stats_for: r.statsFor,
+    stats_against: r.statsAgainst,
+    searched: Boolean(entry.searched),
+  });
+  postEmbedResult({ kind: 'check', verdict: verdictToken(r.verdict), heat });
+}
 
 // ---- card + sharing ----
 document.querySelectorAll('input[name="card-size"]').forEach((r) => r.addEventListener('change', redrawCard));
@@ -290,10 +393,10 @@ function fileName() {
   return `hot-take-check-${selectedSize()}.png`;
 }
 
-els.downloadBtn.addEventListener('click', async () => {
-  if (!current) return;
+async function downloadCard() {
+  if (!current) return false;
   try {
-    const blob = await canvasToBlob(els.canvas);
+    const blob = cardFile || await canvasToBlob(els.canvas);
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -302,25 +405,52 @@ els.downloadBtn.addEventListener('click', async () => {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
+    return true;
   } catch (err) {
-    setStatus(err.message, 'error');
+    setStatus(err?.message || 'Could not make the image.', 'error');
+    return false;
   }
-});
+}
 
-els.shareBtn.addEventListener('click', async () => {
+els.downloadBtn.addEventListener('click', () => { downloadCard().then((ok) => { if (ok) trackShare('downloaded', { what: 'card' }); }); });
+
+function claimLink() {
+  // Adds the referral tags so BY5 can count visits from shared links (nothing about the sharer).
+  const link = new URL(buildClaimLink(location.href, current.take));
+  const tags = new URL(referralUrl(link.origin + link.pathname, CONFIG.app));
+  for (const [k, v] of tags.searchParams) link.searchParams.set(k, v);
+  return link.href;
+}
+
+// No share sheet (or it failed): copy the text with the link and save the image instead.
+async function shareFallback(text) {
+  const copied = await copyText(text);
+  const saved = await downloadCard();
+  if (copied || saved) trackShare(saved ? 'downloaded' : 'copied', { what: 'card' });
+  if (copied && saved) setStatus('Copied the verdict and link, and saved the card image. Paste and attach it anywhere.');
+  else if (copied) setStatus('Copied the verdict and link. Paste it anywhere.');
+  else if (saved) setStatus('Saved the card image.');
+  else setStatus('Sharing did not work here. Try Copy as text instead.', 'error');
+}
+
+// No awaits before navigator.share: it must run in the same tap.
+els.shareBtn.addEventListener('click', () => {
   if (!current) return;
+  const text = buildShareText(current.take, current.result, claimLink());
+  if (typeof navigator.share !== 'function') { shareFallback(text); return; }
+  let sharing;
   try {
-    const blob = await canvasToBlob(els.canvas);
-    const file = new File([blob], fileName(), { type: 'image/png' });
-    const text = `${current.result.verdict} (Heat ${clampHeat(current.result.heat)}): "${current.take}"`;
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: 'Hot Take Check', text });
+    if (cardFile && typeof navigator.canShare === 'function' && navigator.canShare({ files: [cardFile] })) {
+      sharing = navigator.share({ files: [cardFile], title: 'Hot Take Check', text });
     } else {
-      await navigator.share({ title: 'Hot Take Check', text: buildCopyText(current.take, current.result, { seasonLabel: current.seasonLabel }) });
+      sharing = navigator.share({ title: 'Hot Take Check', text });
     }
   } catch (err) {
-    if (err?.name !== 'AbortError') setStatus('Sharing did not work here. Try Download PNG instead.', 'error');
+    sharing = Promise.reject(err);
   }
+  Promise.resolve(sharing).then(() => trackShare('shared', { what: 'card' }), (err) => {
+    if (err?.name !== 'AbortError') shareFallback(text);
+  });
 });
 
 async function copyText(text) {
@@ -344,8 +474,16 @@ async function copyText(text) {
 
 els.copyBtn.addEventListener('click', async () => {
   if (!current) return;
-  const text = buildCopyText(current.take, current.result, { seasonLabel: current.seasonLabel, sources: current.sources || [] });
+  const text = buildCopyText(current.take, current.result, { seasonLabel: current.seasonLabel, sources: current.sources || [], link: claimLink() });
   const ok = await copyText(text);
   els.copyBtn.textContent = ok ? 'Copied!' : 'Copy failed';
+  if (ok) trackShare('copied', { what: 'text' });
   setTimeout(() => { els.copyBtn.textContent = 'Copy as text'; }, 1800);
 });
+
+// ---- install / offline (optional: the app works the same without it) ----
+if ('serviceWorker' in navigator) {
+  const register = () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => { /* not available here */ });
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register, { once: true });
+}
