@@ -1,4 +1,4 @@
-// Tests for js/by5-link.js (kept, unused here) and that this app shows no BY5 promotion. Run with: node --test
+// Tests for js/by5-link.js (kept, unused here) and the one BY5 credit in the footer. Run with: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -50,16 +50,16 @@ test('sign-up, find-a-pro and home links match the agreed format exactly', () =>
   assert.equal(by5HomeLink(REPO, 'footer'), `https://by5.app/?${UTM}&utm_content=footer`);
 });
 
-test('hot-take-check shows no BY5 promotion: no by5.app link in index.html outside the privacy page', () => {
+test('hot-take-check credits BY5 once, in the footer, and never on the share card', () => {
+  // Eli, Dec 21 2026: all the free apps openly come from one developer, BY5.
   const html = read('index.html');
-  assert.deepEqual(by5Anchors(html), [], 'no <a> to by5.app in index.html');
-  // Nothing visible links or points to by5.app either (JSON-LD publisher data is not a link).
-  const body = html.slice(html.indexOf('<body'));
-  assert.doesNotMatch(body, /https?:\/\/(www\.)?by5\.app/);
-  for (const line of [/Part of BY5's free tools/i, /Made with BY5/i, /Powered by BY5/i, /See BY5/i, /free to start/i]) {
+  const links = by5Anchors(html);
+  assert.equal(links.length, 1, 'one BY5 credit, no extra promotion');
+  assert.equal(links[0].href, by5HomeLink(REPO, 'footer'));
+  assert.match(html, />Made by BY5<\/a>/);
+  for (const line of [/Part of BY5's free tools/i, /Powered by BY5/i, /See BY5/i, /free to start/i]) {
     assert.doesNotMatch(html, line);
   }
-  assert.doesNotMatch(read('js/app.js'), /by5-link|by5HomeLink|by5-footer/);
   assert.doesNotMatch(read('js/card.js'), /by5/i, 'no BY5 mark on the share card');
 });
 

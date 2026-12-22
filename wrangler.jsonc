@@ -3,5 +3,7 @@
 {
   "name": "hot-take-check",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": ".", "html_handling": "none" }
+  "assets": { "directory": ".", "html_handling": "none" },
+  // Lets Cloudflare build a preview of each pull request. Empty = same settings as the live site.
+  "previews": {}
 }

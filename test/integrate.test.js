@@ -83,11 +83,16 @@ test('BY5 link stats read placement and target from the link itself', () => {
   assert.equal(by5LinkInfo('mailto:info@by5.app'), null);
 });
 
-test('first-run card shows once, only without a key', () => {
+test('"How it works" panel shows until hidden, only without a key', () => {
   const steps = CONFIG.onboarding.steps;
   assert.equal(steps.length, 3);
   assert.equal(shouldOnboard({ alreadySeen: false, hasKey: false, steps }), true);
   assert.equal(shouldOnboard({ alreadySeen: true, hasKey: false, steps }), false);
   assert.equal(shouldOnboard({ alreadySeen: false, hasKey: true, steps }), false);
   assert.equal(shouldOnboard({ alreadySeen: false, hasKey: false, steps: [] }), false);
+});
+
+test('nothing covers the app on a first visit: "How it works" is a panel, not a pop-up', () => {
+  const src = readFileSync(new URL('../js/onboarding.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /showModal|createElement\('dialog'\)/);
 });

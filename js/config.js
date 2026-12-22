@@ -5,7 +5,7 @@
 // - ads: an empty, hidden sponsor slot below results. Set enabled: true only once an ad or sponsor
 //   card is ready to drop into <aside id="sponsor-slot"> (and update privacy.html and the Play
 //   Data safety form first). No ad network code is loaded today.
-// - onboarding: the three steps on the first-run "How it works" card.
+// - onboarding: the three steps on the "How it works" panel.
 
 export const CONFIG = {
   app: 'hot-take-check',

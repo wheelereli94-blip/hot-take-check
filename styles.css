@@ -58,6 +58,7 @@ body {
 }
 img, canvas, iframe { max-width: 100%; }
 a { color: var(--accent-2); }
+@media (prefers-color-scheme: light) { a { color: #A84300; } } /* orange text is too pale to read on cream */
 code { background: var(--panel-2); padding: 0 .3em; border-radius: 4px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: -999px; top: 0; background: var(--accent); color: #000; padding: .5rem 1rem; z-index: 10; }
@@ -200,6 +201,17 @@ dialog.onboard::backdrop { background: rgba(0, 0, 0, 0.45); }
 dialog.onboard h2 { margin: 0 0 8px; font-size: 1.25rem; }
 dialog.onboard ol { padding-left: 1.3rem; line-height: 1.5; margin: 0 0 12px; }
 dialog.onboard li { margin-bottom: 6px; }
+.sample-btn { width: 100%; margin-top: 10px; }
+.howto { border: 1.5px solid var(--line); border-radius: 14px; padding: 0 16px; margin: 0 0 16px; }
+.howto[open] { padding-bottom: 14px; }
+.howto summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 600; list-style: none; }
+.howto summary::-webkit-details-marker { display: none; }
+.howto summary::after { content: "+"; font-size: 1.3rem; font-weight: 400; }
+.howto[open] summary::after { content: "\2212"; }
+.howto ol { padding-left: 1.3rem; line-height: 1.5; margin: 4px 0 12px; }
+.howto li { margin-bottom: 6px; }
+@media print { .howto { display: none; } }
+.extras input[type="url"] { font: inherit; font-size: 16px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: transparent; color: inherit; }
 .onboard-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .onboard-btn { min-height: 44px; padding: 8px 18px; border-radius: 10px; font: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
