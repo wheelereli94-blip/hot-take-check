@@ -40,10 +40,10 @@ Your last 30 checks stay on your phone. Clear all removes them.
 
 PRIVATE BY DESIGN
 - No account and no sign-in.
-- Your take is sent to Google's Gemini API only when you tap Check it, using your own key.
+- Your take is sent to Google's Gemini API only when you tap Check it. Free tries pass through BY5's server, which keeps no copy; with your own key it goes straight to Google.
 - No ads. Only anonymous usage stats (a random app ID and which features get used, never your content), which you can turn off in Settings.
 
-Free app; uses your own free Gemini API key. Get one at aistudio.google.com and paste it in Settings. On Google's free tier, Google may use what you send to improve its products. Search grounding on the free tier depends on the AI model; the app's default model includes it, and the app tells you when stats may be out of date.
+Free app with 5 free AI tries a day. For more, get your own free Gemini API key at aistudio.google.com and paste it in Settings. On Google's free tier, Google may use what you send to improve its products. Search grounding on the free tier depends on the AI model; the app's default model includes it, and the app tells you when stats may be out of date.
 
 Verdicts are AI opinions and can be wrong. Check the sources.
 
@@ -86,7 +86,7 @@ Pick up to 5 from Play Console's own tag list (Store presence > Store settings).
 
 ## Data safety
 
-Does the app collect or share any of the required user data types? **Yes.** Data counts as "collected" when it leaves the device, and the AI feature sends the user's chosen content from the device to Google's Gemini API (using the user's own key). BY5 runs no server and never receives it.
+Does the app collect or share any of the required user data types? **Yes.** Data counts as "collected" when it leaves the device, and the AI feature sends the user's chosen content from the device to Google's Gemini API: straight to Google with the user's own key, or through BY5's free-tries server when they have no key. That server passes the request on, keeps no content, and stores only a daily count per hashed IP address.
 
 - Is all user data encrypted in transit? **Yes** (HTTPS only, to generativelanguage.googleapis.com and us.i.posthog.com).
 - Do you provide a way for users to request that their data be deleted? **Yes.** Usage stats are tied only to a random app-generated ID. In Settings, **Reset my stats ID** deletes it from the device (so do clearing site data and uninstalling), and users can email info@by5.app with the ID shown in Settings to have its events deleted. Everything else the app saves stays on the device and the user can delete it in the app, by clearing site data, or by uninstalling (see the privacy policy).
@@ -115,7 +115,7 @@ Google may run Google Searches based on the take (Search grounding). History sta
 
 Select **All or some functionality is restricted** and add these instructions:
 
-Without a key you can open the app, type a take, tap the examples, see Settings and History, and install it. Checking a take (Check it) needs a Google Gemini API key, which each user creates for free in their own Google account. With the default model (gemini-2.5-flash), Search grounding works on Google's free tier.
+Without a key you can open the app, type a take, tap the examples, see Settings and History, and install it. Checking a take (Check it) works without a key for 5 tries a day. After that it needs a Google Gemini API key, which each user creates for free in their own Google account. With the default model (gemini-2.5-flash), Search grounding works on Google's free tier.
 
 Get a key: <https://aistudio.google.com/apikey> (sign in with a Google account, Create API key, copy it), then paste it in the app's Settings and press Save.
 

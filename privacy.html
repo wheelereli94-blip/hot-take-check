@@ -25,10 +25,10 @@
     <section class="panel">
       <h2>The short version</h2>
       <ul>
-        <li>No account and no ads. We (BY5) run no server for this app and never receive your takes.</li>
+        <li>No account and no ads. We (BY5) never store your takes.</li>
         <li>The app sends anonymous usage stats (a random ID made on your device and which features get used, never your takes, the verdict, stats, sources or any other AI result) to PostHog, which processes them for BY5. You can turn them off in Settings. See <a href="#usage-statistics">Usage statistics</a>.</li>
         <li>Your history and settings are saved only in your browser on your device.</li>
-        <li>Only when you tap <strong>Check it</strong>, your take is sent from your device straight to Google's Gemini API, using your own key. Google may run Google Searches about it to find current stats.</li>
+        <li>Only when you tap <strong>Check it</strong>, your take is sent to Google's Gemini API. With your own key, that goes straight from your device to Google. Google may run Google Searches about it to find current stats.</li>
         <li><strong>Free tries:</strong> if you have not added your own key, the same request goes through BY5's free-tries server, which passes it to Google on BY5's key and sends the answer back. That server keeps only a daily count per hashed IP address (to limit free tries), never your photos, text or IP address.</li>
       </ul>
     </section>
@@ -52,9 +52,9 @@
       <ul>
         <li>When you tap <strong>Check it</strong>, the app sends your take and the time frame you picked to Google's Gemini API. With search on, Google uses Google Search grounding: it may run Google Searches based on your take and returns source links and search suggestions.</li>
         <li>The search suggestions box under the sources is content from Google, shown in a walled-off frame. It may load images or styles from Google's servers. Tapping a suggestion or a source link opens Google or that website in your browser, under their own policies.</li>
-        <li>If you never tap <strong>Check it</strong>, or have no key, nothing is sent to Google.</li>
+        <li>If you never tap <strong>Check it</strong>, nothing is sent to Google.</li>
       </ul>
-      <p>This goes directly from your device to Google over an encrypted (HTTPS) connection, using the Gemini API key you created with your own Google account. It does not pass through BY5. Google handles it under the <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API Additional Terms of Service</a> and the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>. On Google's free tier, Google may use what you send to improve its products, so don't send anything you're not okay with.</p>
+      <p>With your own Gemini key, this goes directly from your device to Google over an encrypted (HTTPS) connection and does not pass through BY5. On a free try, it goes over HTTPS to BY5's free-tries server, which passes it to Google and keeps no copy. Google handles it under the <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API Additional Terms of Service</a> and the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>. On Google's free tier, Google may use what you send to improve its products, so don't send anything you're not okay with.</p>
     </section>
 
     <section class="panel">
@@ -62,7 +62,7 @@
       <ul>
         <li>No accounts or sign-in.</li>
         <li>No ads, no cookies, no advertising IDs, no third-party scripts, no session recording and no heatmaps. The only stats are the anonymous usage events described under <a href="#usage-statistics">Usage statistics</a>.</li>
-        <li>No server of ours: BY5 does not receive or store your takes. We never sell or rent any data, and we don't use it for advertising.</li>
+        <li>BY5 does not store your takes. On a free try they pass through our free-tries server on the way to Google, and no copy is kept. We never sell or rent any data, and we don't use it for advertising.</li>
         <li>The app's files are hosted on Cloudflare (hot-take-check.eli-4c5.workers.dev). Like any web host, Cloudflare may log basic technical details, such as your IP address, when your device downloads the app's files. We don't receive or use those logs. See the <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Privacy Policy</a>.</li>
       </ul>
       <p><strong>Reporting a result:</strong> the <strong>Report this result</strong> link opens an email to <a href="mailto:info@by5.app">info@by5.app</a> in your own email app, so reports reach us only by email and only with what you choose to send.</p>
