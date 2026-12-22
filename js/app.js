@@ -13,6 +13,7 @@ import { errorCategory } from './errors.js';
 import { referralUrl } from './referral.js';
 import { setupEmbed, postEmbedResult } from './embed.js';
 import { keyOrFreeTries } from './freetries.js';
+import { openKeyHelp } from './keyhelp.js';
 import { setupExtras, sendToWebhook, trackKeySaved } from './extras.js';
 
 const STORE = {
@@ -108,7 +109,7 @@ els.take.addEventListener('input', updateCount);
 setupExtras({
   hasKey: () => Boolean(settings().apiKey),
   openSettings: () => { els.settingsDetails.open = true; els.apiKey.focus(); },
-  saveKey: (key) => { els.apiKey.value = key; els.saveSettings.click(); },
+  saveKey,
 });
 setupEmbed({ app: CONFIG.app, onLoaded: () => track('embed_loaded') });
 
@@ -131,7 +132,6 @@ function refreshSettingsUI() {
   els.keyHint.hidden = Boolean(s.apiKey);
 }
 refreshSettingsUI();
-if (!settings().apiKey) els.settingsDetails.open = true;
 
 els.openSettings.addEventListener('click', (e) => {
   e.preventDefault();
@@ -322,6 +322,9 @@ $('sample-btn').addEventListener('click', () => {
 });
 
 // ---- check ----
+/** Save a key from the step-by-step helper, the same way Settings does. */
+function saveKey(key) { els.apiKey.value = key; els.saveSettings.click(); }
+
 els.form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const take = cleanTake(els.take.value);
@@ -329,9 +332,7 @@ els.form.addEventListener('submit', async (e) => {
   const s = settings();
   const apiKey = keyOrFreeTries(s.apiKey);
   if (!apiKey) {
-    setStatus('Add your free Gemini key in Settings first.', 'error');
-    els.settingsDetails.open = true;
-    els.apiKey.focus();
+    openKeyHelp({ saveKey, reason: 'To check your own take, add a free Gemini key. It takes about a minute, and your take stays here.' });
     return;
   }
   const season = SEASONS.find((x) => x.value === els.season.value) || SEASONS[0];

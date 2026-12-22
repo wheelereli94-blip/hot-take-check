@@ -1,6 +1,6 @@
 // Wires the parts every free BY5 tool shares: the "Share anonymous usage stats" switch,
 // the optional webhook, BY5 link and report link stats, install stats, the empty sponsor
-// slot and the first-run "how it works" card. Each part is skipped if its element is
+// slot and the "How it works" panel. Each part is skipped if its element is
 // missing from the page. Same file in every tool.
 
 import { CONFIG } from './config.js';
@@ -164,7 +164,7 @@ function wireKeyHelp(saveKey) {
   });
 }
 
-/** Start everything. hasKey() tells the onboarding card whether a key is saved. */
+/** Start everything. hasKey() tells the "How it works" panel whether a key is saved. */
 export function setupExtras({ hasKey = () => true, openSettings = null, saveKey = null } = {}) {
   try {
     initTracking();
@@ -181,7 +181,7 @@ export function setupExtras({ hasKey = () => true, openSettings = null, saveKey 
 /** Stats for a saved key (never the key itself). */
 export function trackKeySaved() { track('key_saved'); }
 
-/** For "Delete all my data": forget the stats ID and queue, the webhook and the intro card. */
+/** For "Delete all my data": forget the stats ID and queue, the webhook and the "How it works" panel. */
 export function forgetExtras() {
   forgetTracking();
   forgetOnboarding();
