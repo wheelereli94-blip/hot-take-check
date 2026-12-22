@@ -129,7 +129,7 @@ function refreshSettingsUI() {
   els.apiKey.value = s.apiKey;
   els.model.value = s.model;
   els.useSearch.checked = s.useSearch;
-  els.keyHint.hidden = Boolean(s.apiKey);
+  els.keyHint.hidden = Boolean(keyOrFreeTries(s.apiKey));
 }
 refreshSettingsUI();
 
@@ -316,7 +316,7 @@ els.clearHistory.addEventListener('click', () => {
 $('sample-btn').addEventListener('click', () => {
   els.take.value = SAMPLE_TAKE;
   renderResult({ take: SAMPLE_TAKE, result: normalizeResult(SAMPLE_RESULT), seasonLabel: SAMPLE_SEASON, searched: true, sources: [], sample: true });
-  setStatus(settings().apiKey ? 'This is a saved sample result. Tap Check it to check your own take.' : 'This is a saved sample result. Add your free key in Settings to check your own take.', 'info');
+  setStatus(keyOrFreeTries(settings().apiKey) ? 'This is a saved sample result. Tap Check it to check your own take.' : 'This is a saved sample result. Add your free key in Settings to check your own take.', 'info');
   track('feature_used', { feature: 'sample' });
   els.result.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });

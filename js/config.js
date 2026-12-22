@@ -10,7 +10,7 @@
 export const CONFIG = {
   app: 'hot-take-check',
   // BY5 free tries server (by5-tools-api/free-tries). '' = off: people need their own key.
-  freeTriesUrl: '',
+  freeTriesUrl: 'https://by5-free-tries.eli-4c5.workers.dev',
   appName: "Hot Take Check",
   version: '1.1.0',
   url: 'https://hot-take-check.eli-4c5.workers.dev/',
@@ -21,11 +21,11 @@ export const CONFIG = {
   ads: { enabled: false },
   onboarding: {
     steps: [
-      "Add your own free Gemini key in Settings (it stays in this browser).",
       "Type a basketball hot take and pick the time frame.",
+      "Tap Check it. You get 5 free AI tries a day.",
       "Get a verdict, a heat score and stats for and against, then share the card.",
     ],
-    keyNote: "Checks need one. It is free with a Google account.",
+    keyNote: "Optional: add one for more than 5 checks a day. It is free with a Google account.",
     buttonClass: 'btn',
   },
 };
