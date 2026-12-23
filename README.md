@@ -40,9 +40,9 @@ After you install it on Android, **Hot Take Check** shows up in the share menu o
 
 ## Privacy
 
-- No server, no accounts, no tracking beyond anonymous usage stats you can turn off. The page runs fully in your browser.
+- No accounts, and no tracking beyond anonymous usage stats you can turn off.
 - Your key is saved only in your browser's localStorage and sent only to Google's Gemini API (`generativelanguage.googleapis.com`).
-- Your take is sent to Google to be checked. **On the free tier, Google may use what you send to improve its products.** See Google's terms for details.
+- Your take is sent to Google to be checked: straight there with your own key, or on a free try through BY5's free-tries server, which passes it to Google and keeps no copy. **On the free tier, Google may use what you send to improve its products.** See Google's terms for details.
 - Your history (last 30 checks) stays in your browser's localStorage. Use **Clear all** to delete it, and **Remove key** to delete the key.
 - The offline cache (service worker) stores only the app's own files. Calls to Google are never cached.
 
